@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.ActivitySmokeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:10:04" hostname="vefaas-xagd2x3c-sl2u2jhfk1-dcn28782t024ehj0ef1g-sandbox" time="8.585">
+  <properties/>
+  <testcase name="settingsCenterLaunches" classname="org.hepu.service.ActivitySmokeTest" time="7.439"/>
+  <testcase name="appListLaunches" classname="org.hepu.service.ActivitySmokeTest" time="0.114"/>
+  <testcase name="crashScreenRenders" classname="org.hepu.service.ActivitySmokeTest" time="0.219"/>
+  <testcase name="loginCreatesLocalAccount" classname="org.hepu.service.ActivitySmokeTest" time="0.517"/>
+  <testcase name="settingsCenterLinksToHepuOs" classname="org.hepu.service.ActivitySmokeTest" time="0.186"/>
+  <testcase name="loginLaunches" classname="org.hepu.service.ActivitySmokeTest" time="0.109"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

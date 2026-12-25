@@ -51,9 +51,33 @@ class ActivitySmokeTest {
     }
 
     @Test
+    fun settingsCenterLinksToHepuOs() {
+        val c = Robolectric.buildActivity(SettingsCenterActivity::class.java).setup()
+        val root = c.get().findViewById<ViewGroup>(android.R.id.content)
+        val label = findTextByPrefix(root, "赫普OS 主项目")!!
+        (label.parent as View).performClick()
+        val started = org.robolectric.Shadows.shadowOf(c.get()).nextStartedActivity
+        assertNotNull(started)
+        assertEquals("android.intent.action.VIEW", started.action)
+        assertEquals("https://github.com/midongsang/hepu-os", started.dataString)
+        // 镜像下载链接也在页面上
+        assertNotNull(findTextByPrefix(root, "下载赫普OS 镜像"))
+    }
+
+    @Test
     fun crashScreenRenders() {
         val c = Robolectric.buildActivity(CrashActivity::class.java).setup()
         assertNotNull(c.get().findViewById<View>(android.R.id.content))
+    }
+
+    private fun findTextByPrefix(v: View, prefix: String): TextView? {
+        if (v is TextView && v !is Button && v.text.toString().startsWith(prefix)) return v
+        if (v is ViewGroup) {
+            for (i in 0 until v.childCount) {
+                findTextByPrefix(v.getChildAt(i), prefix)?.let { return it }
+            }
+        }
+        return null
     }
 
     private fun findButtonByText(v: View, text: String): Button? {

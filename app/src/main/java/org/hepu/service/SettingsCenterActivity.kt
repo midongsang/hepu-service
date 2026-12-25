@@ -109,11 +109,34 @@ class SettingsCenterActivity : Activity() {
         addRow(serviceCard, "社区", "用户与开发者社区 · 规划中") { comingSoon("社区") }
         root.addView(serviceCard)
 
+        // 赫普OS
+        val osCard = card()
+        osCard.addView(sectionLabel("赫普OS"))
+        osCard.addView(TextView(this).apply {
+            text = "赫普服务是「赫普OS」的安卓端配套服务。赫普OS 是从固件开始写的 32/64 位 x86 操作系统（不基于 Linux）；本服务的软件与游戏将来自赫普OS 原生工具链。"
+            textSize = 13f
+            setTextColor(0xFF44474E.toInt())
+            setLineSpacing(0f, 1.25f)
+            setPadding(0, 0, 0, dp(4))
+        })
+        addRow(osCard, "赫普OS 主项目（GitHub）", "github.com/midongsang/hepu-os · 点此在浏览器打开") {
+            openUrl(HUEPU_OS_URL)
+        }
+        addRow(osCard, "下载赫普OS 镜像", "hepu64_uefi.img · GitHub Releases 最新镜像") {
+            openUrl(HUEPU_OS_IMG_URL)
+        }
+        root.addView(osCard)
+
         // 关于
         val aboutCard = card()
         aboutCard.addView(sectionLabel("关于"))
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        } catch (_: Exception) {
+            "?"
+        }
         val aboutBody = TextView(this).apply {
-            text = "赫普服务 0.1.0 · 本地离线版\n" +
+            text = "赫普服务 $versionName · 本地离线版\n" +
                 "系统：Android API ${Build.VERSION.SDK_INT}（Android 8.0 及以上均可安装）\n" +
                 "当前版本提供：设置入口、本地账号、HUG2 安装/卸载。\n" +
                 "原生运行层（arm64）、在线应用源、开发者与社区将在后续版本开放。"
@@ -311,6 +334,14 @@ class SettingsCenterActivity : Activity() {
         busyDialog = null
     }
 
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        } catch (e: Exception) {
+            toast("没有可用的浏览器：$url")
+        }
+    }
+
     private fun comingSoon(name: String) {
         toast("「$name」已在规划中，后续版本开放")
     }
@@ -319,5 +350,7 @@ class SettingsCenterActivity : Activity() {
 
     companion object {
         private const val REQ_PICK = 1001
+        private const val HUEPU_OS_URL = "https://github.com/midongsang/hepu-os"
+        private const val HUEPU_OS_IMG_URL = "https://github.com/midongsang/hepu-os/releases/latest/download/hepu64_uefi.img"
     }
 }
