@@ -30,7 +30,6 @@ class AppStoreTest {
     fun setUp() {
         SourceStore.clear(ctx)
         File(ctx.filesDir, "apps").deleteRecursively()
-        File(ctx.filesDir, "repo-local").deleteRecursively()
         File(ctx.filesDir, "repo-cache").deleteRecursively()
         store = AppStore(ctx, requireHttps = false)
     }
@@ -47,63 +46,8 @@ class AppStoreTest {
     private fun repoJson(name: String, entry: String, sha: String, size: Long) =
         """{"schema":1,"name":"$name","apps":[{"app_id":"com.hepu.sample.crash","name":"赫普示例 · 崩溃日志","version":"1.0.0","entry":"$entry","sha256":"$sha","size":$size,"session":"none"}]}"""
 
-    @Test
-    fun localRepoImportVerifyAndInstall() {
-        val hug = sampleHug().readBytes()
-        val sha = RepoParser.sha256(sampleHug())
-        val json = repoJson("本地测试源", "sample-crash-arm64.hug", sha, hug.size.toLong())
-        val idx = store.importLocal(listOf("repo.json" to ByteArrayInputStream(json.toByteArray()), "sample-crash-arm64.hug" to ByteArrayInputStream(hug)))
-        assertEquals("本地测试源", idx.name)
-        assertEquals(1, idx.apps.size)
-        assertEquals("local", SourceStore.kind(ctx))
-
-        val again = store.fetchIndex()
-        assertEquals(1, again.apps.size)
-        val pkg = store.install(again.apps[0])
-        assertEquals("com.hepu.sample.crash", pkg.appId)
-        val installed = HugInstaller(ctx).listInstalled()
-        assertEquals(1, installed.size)
-        assertTrue(File(installed[0].dir, installed[0].entry).isFile)
-    }
-
-    @Test
-    fun localImportWithoutRepoJsonIsRejected() {
-        try {
-            store.importLocal(listOf("sample-crash-arm64.hug" to ByteArrayInputStream(ByteArray(10))))
-            fail("应当拒绝")
-        } catch (e: RepoException) {
-            assertTrue(e.message!!.contains("没有 repo.json"))
-        }
-    }
-
-    @Test
-    fun localPackageShaMismatchIsRejected() {
-        val hug = sampleHug().readBytes()
-        val json = repoJson("坏源", "sample-crash-arm64.hug", "0".repeat(64), hug.size.toLong())
-        store.importLocal(listOf("repo.json" to ByteArrayInputStream(json.toByteArray()), "sample-crash-arm64.hug" to ByteArrayInputStream(hug)))
-        try {
-            store.fetchPackage(store.fetchIndex().apps[0])
-            fail("应当拒绝")
-        } catch (e: RepoException) {
-            assertTrue(e.message!!.contains("SHA-256 不一致"))
-        }
-        assertFalse(File(store.localDir, "sample-crash-arm64.hug").exists()) // 坏包被删掉
-    }
-
-    @Test
-    fun localMissingPackageFileIsClear() {
-        val json = repoJson("缺文件", "missing.hug", "a".repeat(64), 10)
-        store.importLocal(listOf("repo.json" to ByteArrayInputStream(json.toByteArray())))
-        try {
-            store.fetchPackage(store.fetchIndex().apps[0])
-            fail("应当拒绝")
-        } catch (e: RepoException) {
-            assertTrue(e.message!!.contains("本地仓库缺少文件：missing.hug"))
-        }
-    }
-
-    /** 极简本机 HTTP/1.1 服务（测试用；android.jar 里没有 com.sun.net.httpserver）。 */
-    private class MiniServer(private val files: Map<String, ByteArray>) : Closeable {
+    /** 极简本机 HTTP/1.1 服务（测试用；android.jar 里没有 com.sun.net.httpserver）。支持 302 跳转。 */
+    private class MiniServer(private val files: Map<String, ByteArray>, private val redirects: Map<String, String> = emptyMap()) : Closeable {
         private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
         val port: Int get() = socket.localPort
         @Volatile private var running = true
@@ -115,9 +59,12 @@ class AppStoreTest {
                         val line = reader.readLine() ?: return@use
                         val path = line.split(" ").getOrElse(1) { "/" }.substringBefore('?').removePrefix("/")
                         while (true) { val h = reader.readLine() ?: break; if (h.isEmpty()) break }
-                        val data = files[path]
+                        val loc = redirects[path]
+                        val data = if (loc == null) files[path] else null
                         val out = c.getOutputStream()
-                        if (data == null) {
+                        if (loc != null) {
+                            out.write("HTTP/1.1 302 Found\r\nLocation: $loc\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                        } else if (data == null) {
                             out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
                         } else {
                             out.write(("HTTP/1.1 200 OK\r\nContent-Length: ${data.size}\r\nConnection: close\r\n\r\n").toByteArray())
@@ -136,10 +83,33 @@ class AppStoreTest {
         }
     }
 
-    private fun serve(files: Map<String, ByteArray>): String {
-        val s = MiniServer(files)
+    private fun serve(files: Map<String, ByteArray>, redirects: Map<String, String> = emptyMap()): String {
+        val s = MiniServer(files, redirects)
         server = s
         return "http://127.0.0.1:${s.port}"
+    }
+
+    @Test
+    fun follows302RedirectsLikeGithubReleases() {
+        // GitHub Releases 资产地址会 302 到另一台主机；这里用同机 302 验证「索引和包都能跟跳转」
+        val hug = sampleHug().readBytes()
+        val sha = RepoParser.sha256(sampleHug())
+        val json = repoJson("跳转源", "sample-crash-arm64.hug", sha, hug.size.toLong()).toByteArray()
+        val base = serve(
+            mapOf("assets/repo.json" to json, "assets/sample-crash-arm64.hug" to hug),
+            mapOf("latest/download/repo.json" to "/assets/repo.json", "latest/download/sample-crash-arm64.hug" to "/assets/sample-crash-arm64.hug")
+        )
+        SourceStore.set(ctx, "http", "$base/latest/download/repo.json")
+        val idx = store.fetchIndex()
+        assertEquals("跳转源", idx.name)
+        val pkg = store.install(idx.apps[0])
+        assertEquals("com.hepu.sample.crash", pkg.appId)
+    }
+
+    @Test
+    fun defaultSourceIsHttpsGithubRelease() {
+        assertTrue(AppStore.DEFAULT_REPO_URL.startsWith("https://github.com/"))
+        assertTrue(AppStore.DEFAULT_REPO_URL.endsWith("/releases/latest/download/repo.json"))
     }
 
     @Test

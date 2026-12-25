@@ -109,7 +109,7 @@ APK 模块（v0 可先单 module，后续拆）：
 | M1 | Android 构建环境（JDK + Android SDK + Gradle）与「赫普服务」壳 APK | 可安装；设置 → 账号 出现「赫普」；设置中心可开 |
 | M2 | 离线 HUG 安装（本地文件选择 → 校验 → staging 安装 → 列表/详情/卸载） | 装一个 HUG、列表可见、卸载干净 |
 | M3 | 运行层路线 A：arm64 `hello`（CLI）跑通，再一个原生图形程序上屏 | 手机关屏/旋转/后台返回后正常；崩溃有日志 |
-| M4 | ~~在线商店（需服务端）~~ → **改为 M4-lite 静态应用源**：repo.json 索引 + 本地仓库 / HTTPS 静态源 + SHA-256 校验 + 更新（无服务器） | 断网/坏包/空间不足都有明确中文提示；详见 `M4_APP_SOURCE_DESIGN_2026-12-25.md` |
+| M4 | ~~在线商店（需服务端）~~ → **改为 M4-lite 静态应用源**：repo.json 索引 + HTTPS 静态源（GitHub Release 预置示例源）+ SHA-256 校验 + 更新（无服务器） | 断网/坏包/空间不足都有明确中文提示；详见 `M4_APP_SOURCE_DESIGN_2026-12-25.md` |
 | M5 | 开发者申请、Web 控制台上传上架 | 一个真实包走完申请→上传→审核→上架→用户端可见可装 |
 | M6 | 第三方 SDK + 社区接入 | 一个示例安卓 App 通过 AIDL 调起安装/查询 |
 | M7（后） | x86_64 运行层兼容块 | 兼容清单内应用可跑，清单外明确拒绝 |
@@ -152,4 +152,4 @@ A3 进度（2026-12-25）：A3-1 + A3-2 已做进 0.3.0（`hepu_ux.h/.c`、`hell
 
 A2 进度（2026-12-25）：hepu-os 提交 `f14df23` 给 `hbuild` 加了 `--target android-arm64`（外部 zig 交叉编译 + `pack` 写 arm64 manifest/session），`hug` ELF 检查接受 aarch64；hepu-service 已用 `HugParser` 验证其产物 `samples/sample-hbuild-android.hug`，见 [HPS A2 状态](../status/HPS_A2_HBUILD_ANDROID_TARGET_2026-12-25.md)。真机运行待用户确认。
 
-A4 进度（2026-12-25）：0.4.0 完成运行层收口——崩溃示例 `samples/sample-crash-arm64.hug`、日志回传 `RunLogStore`（`files/logs/<appId>.log`，RunActivity 显示已保存提示）、10 次连续启动/退出 + 10 次崩溃捕获宿主自测通过（`tools/native/stress-runner.sh`），见 [HPS 0.4.0 状态](../status/HPS_0_4_0_M3_A4_RUNNER_API_2026-12-25.md)；**真机复测成功（0.4.0 截图：崩溃退出码 139、signal 11 诊断、日志已保存提示），M3 全部闭环**；M4 因没有服务器改为静态应用源（0.5.0，见 [M4 设计](M4_APP_SOURCE_DESIGN_2026-12-25.md) 与 [HPS 0.5.0 状态](../status/HPS_0_5_0_M4_APP_SOURCE_2026-12-25.md)），本机验证完成，真机待验证。
+A4 进度（2026-12-25）：0.4.0 完成运行层收口——崩溃示例 `samples/sample-crash-arm64.hug`、日志回传 `RunLogStore`（`files/logs/<appId>.log`，RunActivity 显示已保存提示）、10 次连续启动/退出 + 10 次崩溃捕获宿主自测通过（`tools/native/stress-runner.sh`），见 [HPS 0.4.0 状态](../status/HPS_0_4_0_M3_A4_RUNNER_API_2026-12-25.md)；**真机复测成功（0.4.0 截图：崩溃退出码 139、signal 11 诊断、日志已保存提示），M3 全部闭环**；M4 因没有服务器改为静态应用源（0.5.1：仅 HTTPS 静态源，去掉本地仓库，GitHub Release `v0.5.1` 托管示例源；见 [M4 设计](M4_APP_SOURCE_DESIGN_2026-12-25.md) 与 [HPS 0.5.1 状态](../status/HPS_0_5_1_M4_HTTPS_ONLY_2026-12-25.md)），本机验证完成，真机待验证。

@@ -1,0 +1,7 @@
+# 免登录验证 GitHub Release 静态源（2026-12-25，本机 curl -L）
+repo.json  https://github.com/midongsang/hepu-service/releases/latest/download/repo.json  -> HTTP 200, 1794 bytes, name=赫普示例源, 4 apps
+sample-hello-arm64.hug        -> 下载后 sha256 与 repo.json 一致 (ok)
+sample-gfx-arm64.hug          -> ok
+sample-crash-arm64.hug        -> ok
+sample-hbuild-android.hug     -> ok
+hepu-service-0.5.1.apk        -> HTTP 200（302 到 release-assets.githubusercontent.com，https→https）

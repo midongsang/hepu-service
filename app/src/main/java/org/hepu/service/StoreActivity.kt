@@ -4,11 +4,9 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.OpenableColumns
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -22,9 +20,9 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * M4-lite 应用源（商店）—— 不需要自建服务器：
- *   - 本地仓库：系统文件选择器多选 repo.json + *.hug（导入到 files/repo-local/）
- *   - HTTPS 静态源：输入 https://…/repo.json（GitHub Releases / Pages、Gitee 静态页等任意静态托管）
+ * M4-lite 应用源（商店）—— 不需要自建服务器，只有 HTTPS 静态源：
+ *   - 默认示例源：GitHub Release 资产（releases/latest/download/repo.json），包在同一下载目录
+ *   - 自定义：输入 https://…/repo.json（GitHub Releases / Pages、Gitee 静态页等任意静态托管）
  * 列表显示 已安装/可更新，点「安装/更新」下载 → 校验 SHA-256 → 安装（HugInstaller），已装的给「运行」。
  */
 class StoreActivity : Activity() {
@@ -69,7 +67,7 @@ class StoreActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "不需要自建服务器：可以导入本地仓库（repo.json + .hug），或填任意 HTTPS 静态 repo.json 地址（如 GitHub Releases/Pages）。"
+            text = "不需要自建服务器：填任意 HTTPS 静态 repo.json 地址（GitHub Releases/Pages、Gitee 静态页等）。可直接用预置的示例源，地址也可以自己换。"
             textSize = 12f
             setTextColor(COL_SUB)
             setLineSpacing(0f, 1.4f)
@@ -94,18 +92,22 @@ class StoreActivity : Activity() {
             setPadding(0, dp(12), 0, 0)
         }
         val localBtn = Button(this).apply {
-            text = "导入本地仓库"
+            text = "使用示例源"
             textSize = 14f
             setTextColor(COL_WHITE)
             isAllCaps = false
             setBackgroundResource(R.drawable.btn_primary_bg)
             backgroundTintList = null
             stateListAnimator = null
-            setOnClickListener { pickLocalRepo() }
+            setOnClickListener {
+                SourceStore.set(applicationContext, "http", AppStore.DEFAULT_REPO_URL)
+                updateSourceText()
+                refresh()
+            }
         }
         row1.addView(localBtn, LinearLayout.LayoutParams(0, dp(44), 1f))
         val urlBtn = Button(this).apply {
-            text = "使用 HTTPS 源"
+            text = "自定义 HTTPS 源"
             textSize = 14f
             setTextColor(COL_BLUE)
             isAllCaps = false
@@ -150,9 +152,8 @@ class StoreActivity : Activity() {
         val k = SourceStore.kind(applicationContext)
         val v = SourceStore.value(applicationContext)
         sourceText.text = when (k) {
-            "local" -> "当前应用源：本地仓库（files/repo-local/）"
             "http" -> "当前应用源：HTTPS 静态源\n$v"
-            else -> "当前应用源：未设置（可导入本地仓库，或填 HTTPS 静态 repo.json 地址）"
+            else -> "当前应用源：未设置（点「使用示例源」，或填自己的 HTTPS 静态 repo.json 地址）"
         }
     }
 
@@ -161,65 +162,16 @@ class StoreActivity : Activity() {
         statusText.setTextColor(if (error) COL_ERROR else COL_SUB)
     }
 
-    // ---------- 选择本地仓库 ----------
-    private fun pickLocalRepo() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        }
-        try {
-            startActivityForResult(intent, REQ_PICK)
-        } catch (e: Exception) {
-            setStatus("无法打开系统文件选择器：${e.message}", true)
-        }
-    }
-
-    private fun nameOf(uri: Uri): String {
-        try {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) return c.getString(0) ?: ""
-            }
-        } catch (_: Exception) {
-        }
-        return uri.lastPathSegment ?: "file"
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null) return
-        val uris = ArrayList<Uri>()
-        val clip = data.clipData
-        if (clip != null) for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris.add(it) }
-        else data.data?.let { uris.add(it) }
-        if (uris.isEmpty()) return
-        val names = uris.map { nameOf(it) }
-        setStatus("正在导入本地仓库（${uris.size} 个文件）…")
-        io.execute {
-            try {
-                val idx = store.importLocal(uris.mapIndexed { i, u -> names[i] to (contentResolver.openInputStream(u) ?: error("无法读取 ${names[i]}")) })
-                main.post {
-                    updateSourceText()
-                    setStatus("本地仓库已导入：${idx.name}，共 ${idx.apps.size} 个应用")
-                    render(idx)
-                }
-            } catch (e: Exception) {
-                val msg = (e as? RepoException)?.message ?: "导入失败：${e.message ?: e.javaClass.simpleName}"
-                main.post { setStatus(msg, true) }
-            }
-        }
-    }
-
     // ---------- 设置 HTTPS 源 ----------
     private fun askUrl() {
         val edit = EditText(this).apply {
             hint = "https://…/repo.json"
             setSingleLine(true)
-            setText(if (SourceStore.kind(applicationContext) == "http") SourceStore.value(applicationContext) else "")
+            setText(if (SourceStore.kind(applicationContext) == "http") SourceStore.value(applicationContext) else AppStore.DEFAULT_REPO_URL)
         }
         AlertDialog.Builder(this)
             .setTitle("HTTPS 静态应用源")
-            .setMessage("填 repo.json 的 https 地址（包按 repo.json 里的 entry 从同目录下载）。可用 GitHub Releases / Pages、Gitee 静态页等，任何静态托管都行，不需要服务器程序。")
+            .setMessage("填 repo.json 的 https 地址（包按 repo.json 里的 entry 从同目录下载）。可用 GitHub Releases / Pages、Gitee 静态页等，任何静态托管都行，不需要服务器程序。留空示例为项目自带的 GitHub Release 示例源。")
             .setView(edit)
             .setNegativeButton("取消", null)
             .setPositiveButton("保存并刷新") { _, _ ->
@@ -399,7 +351,6 @@ class StoreActivity : Activity() {
     }
 
     companion object {
-        private const val REQ_PICK = 41
         private val COL_BLUE = 0xFF1A365D.toInt()
         private val COL_TEXT = 0xFF1A1A2E.toInt()
         private val COL_SUB = 0xFF6B7280.toInt()

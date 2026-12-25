@@ -9,7 +9,7 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 
-/** 应用源设置：kind = "local"（已导入到 files/repo-local/）或 "http"（静态 repo.json 的 https 地址）。 */
+/** 应用源设置：kind = "http"（静态 repo.json 的 https 地址）。 */
 object SourceStore {
     private const val PREFS = "hepu_source"
     fun kind(ctx: Context): String = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("kind", "") ?: ""
@@ -24,16 +24,16 @@ object SourceStore {
 
 /**
  * M4-lite 应用源（不需要服务器）：
- *   - 本地仓库：files/repo-local/ 里放 repo.json + *.hug（用户在「应用源」页多选文件导入）
- *   - 静态 HTTPS 源：任意 https://…/repo.json，包按 entry 相对地址下载到 files/repo-cache/ 并校验 sha256
+ *   静态 HTTPS 源：任意 https://…/repo.json，包按 entry 相对地址下载到 files/repo-cache/ 并校验 sha256
  * 所有失败都抛 RepoException（中文说明），由界面直接展示。
  */
 class AppStore(private val ctx: Context, private val requireHttps: Boolean = true) {
 
-    val localDir: File = File(ctx.filesDir, "repo-local")
     val cacheDir: File = File(ctx.filesDir, "repo-cache")
 
     companion object {
+        /** 默认示例源：GitHub Release 资产（仓库 latest release 里的 repo.json，包在同一下载目录） */
+        const val DEFAULT_REPO_URL = "https://github.com/midongsang/hepu-service/releases/latest/download/repo.json"
         const val MAX_INDEX_BYTES = 1L * 1024 * 1024
         const val MAX_PACKAGE_BYTES = 256L * 1024 * 1024
         const val USER_AGENT = "HepuService/0.5"
@@ -49,34 +49,9 @@ class AppStore(private val ctx: Context, private val requireHttps: Boolean = tru
             if (bytes >= 1024 * 1024) "%.1f MB".format(bytes / 1048576.0) else "%.0f KB".format(bytes / 1024.0)
     }
 
-    /** 导入本地仓库：把用户选中的 files 复制进 files/repo-local/（先清空旧内容）。返回 repo.json 解析结果。 */
-    fun importLocal(files: List<Pair<String, java.io.InputStream>>): RepoIndex {
-        // 只接受 repo.json + 若干 .hug（其余忽略），文件名只取文件名部分
-        val keep = files.filter { (n, _) -> n == "repo.json" || n.lowercase().endsWith(".hug") }
-        if (keep.none { it.first == "repo.json" }) throw RepoException("选择里没有 repo.json（请把 repo.json 和 .hug 一起选中）")
-        localDir.mkdirs()
-        localDir.listFiles()?.forEach { it.delete() }
-        for ((name, ins) in keep) {
-            val safe = File(name).name
-            if (safe != "repo.json" && !RepoParser.SAFE_FILE.matches(safe)) throw RepoException("文件名非法：$name")
-            ins.use { input ->
-                FileOutputStream(File(localDir, safe)).use { out -> input.copyTo(out) }
-            }
-        }
-        val text = File(localDir, "repo.json").readText(Charsets.UTF_8)
-        val idx = RepoParser.parse(text)
-        SourceStore.set(ctx, "local", localDir.absolutePath)
-        return idx
-    }
-
     /** 读取当前源的索引（本地读文件；http 下载 repo.json）。 */
     fun fetchIndex(): RepoIndex {
         return when (SourceStore.kind(ctx)) {
-            "local" -> {
-                val f = File(localDir, "repo.json")
-                if (!f.isFile) throw RepoException("本地仓库没有 repo.json（请重新导入）")
-                RepoParser.parse(f.readText(Charsets.UTF_8))
-            }
             "http" -> {
                 val url = SourceStore.value(ctx)
                 checkUrl(url)
@@ -92,11 +67,6 @@ class AppStore(private val ctx: Context, private val requireHttps: Boolean = tru
     /** 取某个应用的 .hug（本地拷/读；http 下载到缓存）并校验 sha256。返回已校验的文件。 */
     fun fetchPackage(app: RepoApp, progress: ((Long, Long) -> Unit)? = null): File {
         val f: File = when (SourceStore.kind(ctx)) {
-            "local" -> {
-                val lf = File(localDir, app.entry)
-                if (!lf.isFile) throw RepoException("本地仓库缺少文件：${app.entry}（请把 .hug 和 repo.json 一起导入）")
-                lf
-            }
             "http" -> {
                 val url = resolveUrl(SourceStore.value(ctx), app.entry)
                 checkUrl(url)

@@ -1,5 +1,7 @@
 # HPS 0.5.0 — M4-lite 静态应用源（不需要服务器的商店）
 
+> **已被 0.5.1 取代（未真机验证）：用户要求去掉「本地仓库」，只保留 HTTPS 静态源并预置 GitHub Release 示例源，见 `HPS_0_5_1_M4_HTTPS_ONLY_2026-12-25.md`。此文档仅作历史记录。**
+
 日期：2026-12-25　仓库：`midongsang/hepu-service`　版本：0.5.0（versionCode 13）
 设计：`docs/planning/M4_APP_SOURCE_DESIGN_2026-12-25.md`
 

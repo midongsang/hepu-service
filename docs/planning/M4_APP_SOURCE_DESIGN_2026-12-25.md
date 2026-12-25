@@ -1,6 +1,6 @@
 # M4-lite 静态应用源设计（不需要服务器）
 
-日期：2026-12-25　版本：0.5.0（versionCode 13）
+日期：2026-12-25　版本：0.5.0（versionCode 13）；**0.5.1 修订：去掉本地仓库，只保留 HTTPS 静态源，并预置 GitHub Release 示例源**
 
 ## 背景与约束
 
@@ -26,14 +26,17 @@ App 端只做「读索引 → 按需取包 → 校验 SHA-256 → 走现有 HugI
 - 可选：`name`、`version`、`arch`（默认 arm64）、`session`（默认 none）、`description`。`app_id` 不允许重复。
 - 任何不合法都在读取时拒绝，并给出中文原因（`RepoException`）。
 
-## 两种来源
+## 来源（只有 HTTPS 静态源）
 
-1. **本地仓库（离线）**：在「应用源（商店）→ 导入本地仓库」里用系统文件选择器**多选** `repo.json` 和全部 `.hug`，
-   App 把它们复制到 `files/repo-local/`（先清空旧内容），之后列表/安装全部离线完成。空机器、无网络也能用。
-2. **HTTPS 静态源**：填 `https://…/repo.json`（GitHub Releases / Pages、Gitee 静态页、任何静态文件托管均可，不需要服务器程序）。
-   - 索引与包都要求 `https://`（明文 http 一律拒绝；单元测试用 `requireHttps=false` 走本机 HTTP）。
-   - 包地址 = `repo.json` 的 URL 同目录 + `entry`；下载到 `files/repo-cache/entry.part` → 完整后改名；下载前检查 `usableSpace`。
-   - 缓存命中条件：文件存在且大小、SHA-256 与索引一致，直接复用不再下载。
+填 `https://…/repo.json`（GitHub Releases / Pages、Gitee 静态页、任何静态文件托管均可，不需要服务器程序）。
+
+- **预置示例源**：「使用示例源」= `https://github.com/midongsang/hepu-service/releases/latest/download/repo.json`，
+  由 `v0.5.1` Release 资产的 `repo.json` + 4 个 `.hug` 提供（`releases/latest/download/<资产名>` 会 302 到 CDN，客户端自动跟随）。
+- **自定义**：「自定义 HTTPS 源」输入自己的 `repo.json` 地址，可随时改。
+- 索引与包都要求 `https://`（明文 http 一律拒绝；单元测试用 `requireHttps=false` 走本机 HTTP）。
+- 包地址 = `repo.json` 的 URL 同目录 + `entry`；下载到 `files/repo-cache/entry.part` → 完整后改名；下载前检查 `usableSpace`。
+- 缓存命中条件：文件存在且大小、SHA-256 与索引一致，直接复用不再下载。
+- 0.5.0 曾提供「导入本地仓库（repo.json + *.hug 多选导入）」，0.5.1 按用户要求**去掉**：商店只面对 HTTPS 静态源。
 
 ## 安装流程与错误提示
 
@@ -44,7 +47,6 @@ App 端只做「读索引 → 按需取包 → 校验 SHA-256 → 走现有 HugI
 | --- | --- |
 | 不是 JSON / schema≠1 / 缺 apps | `repo.json 不是有效的 JSON 对象` / `不支持的仓库版本 schema=…` / `repo.json 缺少 apps 列表` |
 | 条目非法 | `apps[i]（id）的 entry 非法…` / `缺少或非法的 sha256…` / `app_id 重复…` |
-| 本地缺文件 | `本地仓库缺少文件：xxx.hug（请把 .hug 和 repo.json 一起导入）` |
 | 网络不可用/解析失败 | `网络不可用或域名无法解析：…` |
 | 超时 | `连接超时：<url>` |
 | HTTP 非 200 | `下载失败：服务器返回 HTTP 404（<url>）` |
@@ -56,14 +58,14 @@ App 端只做「读索引 → 按需取包 → 校验 SHA-256 → 走现有 HugI
 
 ## UI
 
-- 新页面 `StoreActivity`（设置中心 → 服务 → **应用源（商店）**）：来源说明与当前来源、「导入本地仓库」「使用 HTTPS 源」「刷新列表」、状态行、应用卡片列表。
+- 新页面 `StoreActivity`（设置中心 → 服务 → **应用源（商店）**）：说明与当前来源、「使用示例源」「自定义 HTTPS 源」「刷新列表」、状态行、应用卡片列表。
 - 每张卡片：名称、安装状态（未安装 / 已安装 vX / 可更新 vX → vY）、app_id·版本·架构·大小·sha 前缀·是否图形、说明、「安装 / 重新安装·更新」；已安装时多一个「运行」（`session=display` → DisplayActivity，否则 RunActivity，参数与 AppList 一致）。
-- 权限：Manifest 新增 `android.permission.INTERNET`（仅 HTTPS 静态源使用）。
+- 权限：Manifest 新增 `android.permission.INTERNET`。
 
 ## 配套工具
 
 `tools/repo/make-repo.sh`：把 `samples/` 里 4 个 arm64 示例包（arm64 hello / 共享画布 / 崩溃日志 / hbuild 交叉编译）生成
-`dist/repo/repo.json` + 包文件，并打成 `dist/hepu-sample-repo-<ver>.zip`（zip 根目录直接是 repo.json 和 .hug，方便手机解压后一次全选导入）。
+`dist/repo/repo.json` + 包文件，并打成 `dist/hepu-sample-repo-<ver>.zip`（备用：上传到其它静态托管）；随版本作为同一 GitHub Release 资产发布。
 
 ## 不做 / 留待后续
 

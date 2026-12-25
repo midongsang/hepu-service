@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.AppStoreTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:48:38" hostname="vefaas-5b13u5dm-qvfoqvcux9-dcn6vo0495tc3g4so8qg-sandbox" time="0.623">
+  <properties/>
+  <testcase name="resolveUrlHandlesQueryAndNesting" classname="org.hepu.service.AppStoreTest" time="0.085"/>
+  <testcase name="httpsEnforcedForRemoteSources" classname="org.hepu.service.AppStoreTest" time="0.047"/>
+  <testcase name="formatSizeIsHumanReadable" classname="org.hepu.service.AppStoreTest" time="0.06"/>
+  <testcase name="connectionRefusedGivesChineseError" classname="org.hepu.service.AppStoreTest" time="0.09"/>
+  <testcase name="follows302RedirectsLikeGithubReleases" classname="org.hepu.service.AppStoreTest" time="0.111"/>
+  <testcase name="httpsSourceFlowWorksAndCaches" classname="org.hepu.service.AppStoreTest" time="0.059"/>
+  <testcase name="httpCorruptedPackageIsRejected" classname="org.hepu.service.AppStoreTest" time="0.069"/>
+  <testcase name="http404GivesChineseError" classname="org.hepu.service.AppStoreTest" time="0.053"/>
+  <testcase name="defaultSourceIsHttpsGithubRelease" classname="org.hepu.service.AppStoreTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

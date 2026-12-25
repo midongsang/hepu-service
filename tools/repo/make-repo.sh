@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # 生成「静态应用源」示例仓库（不需要服务器）：
 #   dist/repo/repo.json + *.hug，以及打包好的 dist/hepu-sample-repo-<ver>.zip
-# 手机上的用法：
-#   本地仓库：把 zip 解压到手机，在 App「设置中心 → 应用源（商店）→ 导入本地仓库」里多选 repo.json 和全部 .hug；
-#   静态 HTTPS 源：把 repo.json 和 *.hug 上传到任意静态托管（GitHub Releases / Pages、Gitee 等），
-#                 在 App 里填 repo.json 的 https 地址即可。
+# 发布：把 repo.json 和 *.hug 作为同一目录 / 同一 GitHub Release 的资产上传（make-release 时可一起传），
+#       App 里填 repo.json 的 https 地址（或直接用预置示例源 releases/latest/download/repo.json）。
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 VER=$(grep -m1 "versionName" "$ROOT/app/build.gradle" | sed -E "s/.*'([^']+)'.*/\1/")
