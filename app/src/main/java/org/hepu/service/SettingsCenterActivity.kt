@@ -56,44 +56,75 @@ class SettingsCenterActivity : Activity() {
     private fun buildUi(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFFF2F4F7.toInt())
-            setPadding(dp(16), dp(24), dp(16), dp(24))
+            setBackgroundColor(COL_BG)
+            setPadding(dp(16), dp(24), dp(16), dp(28))
         }
-        root.addView(TextView(this).apply {
+        // 品牌头：官方 HEPU 应用图标（赫普蓝底白字 HEPU）+ 赫普蓝大标题
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(16))
+        }
+        header.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        })
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        titleCol.addView(TextView(this).apply {
             text = "赫普服务"
-            textSize = 28f
-            setTextColor(0xFF1A1C1E.toInt())
+            textSize = 26f
+            setTextColor(COL_BLUE)
             setTypeface(typeface, Typeface.BOLD)
+            setLineSpacing(0f, 1.2f)
         })
-        root.addView(TextView(this).apply {
+        titleCol.addView(TextView(this).apply {
             text = "为赫普原生软件与游戏提供安装、账号与生态服务"
-            textSize = 13f
-            setTextColor(0xFF5A6068.toInt())
-            setPadding(0, dp(4), 0, dp(16))
+            textSize = 12f
+            setTextColor(COL_SUB)
+            setLineSpacing(0f, 1.4f)
+            setPadding(0, dp(2), 0, 0)
         })
+        header.addView(titleCol)
+        root.addView(header)
 
         // 账号
         val accountCard = card()
         accountCard.addView(sectionLabel("账号"))
         accountSummary = TextView(this).apply {
-            textSize = 15f
-            setTextColor(0xFF1A1C1E.toInt())
+            textSize = 14f
+            setTextColor(COL_TEXT)
+            setLineSpacing(0f, 1.5f)
         }
         accountCard.addView(accountSummary)
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(10), 0, 0)
+            setPadding(0, dp(12), 0, 0)
         }
         accountAction = Button(this).apply {
             text = "添加赫普账号"
+            textSize = 14f
+            setTextColor(COL_WHITE)
+            isAllCaps = false
+            setBackgroundResource(R.drawable.btn_primary_bg)
+            backgroundTintList = null
+            stateListAnimator = null
             setOnClickListener { startActivity(Intent(this@SettingsCenterActivity, LoginActivity::class.java)) }
         }
-        row.addView(accountAction)
+        row.addView(accountAction, LinearLayout.LayoutParams(0, dp(44), 1f))
         val sysBtn = Button(this).apply {
             text = "系统账号设置"
+            textSize = 14f
+            setTextColor(COL_BLUE)
+            isAllCaps = false
+            setBackgroundResource(R.drawable.btn_secondary_bg)
+            backgroundTintList = null
+            stateListAnimator = null
             setOnClickListener { openSystemAccounts() }
         }
-        row.addView(sysBtn)
+        row.addView(sysBtn, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(8) })
         accountCard.addView(row)
         root.addView(accountCard)
 
@@ -115,9 +146,9 @@ class SettingsCenterActivity : Activity() {
         osCard.addView(TextView(this).apply {
             text = "赫普服务是「赫普OS」的安卓端配套服务。赫普OS 是从固件开始写的 32/64 位 x86 操作系统（不基于 Linux）；本服务的软件与游戏将来自赫普OS 原生工具链。"
             textSize = 13f
-            setTextColor(0xFF44474E.toInt())
-            setLineSpacing(0f, 1.25f)
-            setPadding(0, 0, 0, dp(4))
+            setTextColor(COL_TEXT)
+            setLineSpacing(0f, 1.6f)
+            setPadding(0, dp(2), 0, dp(4))
         })
         addRow(osCard, "赫普OS 主项目（GitHub）", "github.com/midongsang/hepu-os · 点此在浏览器打开") {
             openUrl(HUEPU_OS_URL)
@@ -141,8 +172,8 @@ class SettingsCenterActivity : Activity() {
                 "当前版本提供：设置入口、本地账号、HUG2 安装/卸载。\n" +
                 "原生运行层（arm64）、在线应用源、开发者与社区将在后续版本开放。"
             textSize = 13f
-            setTextColor(0xFF44474E.toInt())
-            setLineSpacing(0f, 1.25f)
+            setTextColor(COL_TEXT)
+            setLineSpacing(0f, 1.6f)
         }
         aboutCard.addView(aboutBody)
         root.addView(aboutCard)
@@ -159,24 +190,37 @@ class SettingsCenterActivity : Activity() {
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setBackgroundResource(R.drawable.card_bg)
-        setPadding(dp(18), dp(14), dp(18), dp(14))
+        setPadding(dp(16), dp(16), dp(16), dp(16))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = dp(14)
+            bottomMargin = dp(12)
         }
     }
 
-    private fun sectionLabel(t: String) = TextView(this).apply {
-        text = t
-        textSize = 13f
-        setTextColor(0xFF1FA8A0.toInt())
-        setTypeface(typeface, Typeface.BOLD)
-        setPadding(0, 0, 0, dp(6))
+    /** 小节标题：进化绿圆点（点缀，≤15%）+ 赫普蓝粗体 */
+    private fun sectionLabel(t: String): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(4))
+        }
+        box.addView(View(this).apply {
+            setBackgroundResource(R.drawable.dot_green)
+            layoutParams = LinearLayout.LayoutParams(dp(6), dp(6))
+        })
+        box.addView(TextView(this).apply {
+            text = t
+            textSize = 13f
+            setTextColor(COL_BLUE)
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(6), 0, 0, 0)
+        })
+        return box
     }
 
     private fun addRow(parent: LinearLayout, title: String, sub: String, onClick: () -> Unit): TextView {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(4), dp(12), dp(4), dp(12))
+            setPadding(0, dp(12), 0, dp(12))
             isClickable = true
             val bgId = resolveSelectableBackground()
             if (bgId != 0) setBackgroundResource(bgId)
@@ -184,20 +228,21 @@ class SettingsCenterActivity : Activity() {
         }
         val t = TextView(this).apply {
             text = title
-            textSize = 17f
-            setTextColor(0xFF1A1C1E.toInt())
+            textSize = 16f
+            setTextColor(COL_TEXT)
         }
         box.addView(t)
         val s = TextView(this).apply {
             text = sub
-            textSize = 13f
-            setTextColor(0xFF6B7078.toInt())
+            textSize = 12f
+            setTextColor(COL_SUB)
+            setLineSpacing(0f, 1.4f)
             setPadding(0, dp(2), 0, 0)
         }
         box.addView(s)
         parent.addView(box)
         val divider = View(this).apply {
-            setBackgroundColor(0xFFEAECEF.toInt())
+            setBackgroundColor(COL_DIVIDER)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
         }
         parent.addView(divider)
@@ -350,6 +395,13 @@ class SettingsCenterActivity : Activity() {
 
     companion object {
         private const val REQ_PICK = 1001
+        // 赫普 VI 色板（hepu-os docs/architecture/BRAND_GUIDE.md）
+        private val COL_BLUE = 0xFF1A365D.toInt()
+        private val COL_TEXT = 0xFF1A1A2E.toInt()
+        private val COL_SUB = 0xFF6B7280.toInt()
+        private val COL_BG = 0xFFF5F7FA.toInt()
+        private val COL_DIVIDER = 0xFFE5E8EE.toInt()
+        private val COL_WHITE = 0xFFFFFFFF.toInt()
         private const val HUEPU_OS_URL = "https://github.com/midongsang/hepu-os"
         private const val HUEPU_OS_IMG_URL = "https://github.com/midongsang/hepu-os/releases/latest/download/hepu64_uefi.img"
     }

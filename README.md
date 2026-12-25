@@ -12,7 +12,8 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.1.2.apk`（0.1.2，v2 签名；含 0.1.0 启动闪退修复 + 赫普OS 入口，**请装 0.1.2**）
+- 交付物：`dist/hepu-service-0.1.3.apk`（0.1.3，v2 签名；按赫普 VI 规范重做外观 + 官方 HEPU 图标，**请装 0.1.3**）
+- 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）
 - 0.1.0 已知问题：启动即崩（attr id 当 drawable 用），见 `docs/status/HPS_0_1_1_FIX_CRASH_2026-12-25.md`
 - 示例安装包：`samples/sample-hello.hug`（HUG2，`com.hepu.sample` 1.0.0）
 

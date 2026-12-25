@@ -24,19 +24,20 @@ class LoginActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(v(24), v(32), v(24), v(24))
-            setBackgroundColor(0xFFF2F4F7.toInt())
+            setBackgroundColor(0xFFF5F7FA.toInt())
         }
 
         root.addView(TextView(this).apply {
             text = "添加赫普账号"
             textSize = 24f
-            setTextColor(0xFF1A1C1E.toInt())
+            setTextColor(0xFF1A365D.toInt())
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
             text = "v0.1 为本地账号：不上传数据，不需要密码。用于设置 → 账号 里显示「赫普」、以及管理已安装的软件与游戏。"
-            textSize = 14f
-            setTextColor(0xFF5A6068.toInt())
+            textSize = 13f
+            setTextColor(0xFF6B7280.toInt())
+            setLineSpacing(0f, 1.6f)
             setPadding(0, v(8), 0, v(24))
         })
 
@@ -50,20 +51,23 @@ class LoginActivity : Activity() {
 
         val btn = Button(this).apply {
             text = "创建并登录"
-            textSize = 16f
+            textSize = 15f
+            isAllCaps = false
             setTextColor(android.graphics.Color.WHITE)
             setBackgroundResource(R.drawable.btn_primary_bg)
+            backgroundTintList = null
+            stateListAnimator = null
             setOnClickListener { addLocalAccount(input.text.toString().trim().ifEmpty { "本机用户" }) }
         }
-        root.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, v(52)).apply {
+        root.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, v(48)).apply {
             topMargin = v(20)
         })
 
         root.addView(TextView(this).apply {
             text = "取消"
-            textSize = 15f
+            textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(0xFF5A6068.toInt())
+            setTextColor(0xFF6B7280.toInt())
             setPadding(0, v(18), 0, 0)
             setOnClickListener { finish() }
         })

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 赫普品牌色板：来源 hepu-os/docs/architecture/BRAND_GUIDE.md 三、色彩系统（HEPU VI V1.0） -->
+<resources>
+    <color name="hepu_blue">#1A365D</color>        <!-- 赫普蓝：Logo/标题/重点按钮 -->
+    <color name="evolve_green">#00C9A7</color>     <!-- 进化绿：点缀、正向状态，≤15% -->
+    <color name="dark_gray">#1A1A2E</color>        <!-- 正文文字 -->
+    <color name="medium_gray">#6B7280</color>      <!-- 次要文字、说明、分割线 -->
+    <color name="light_gray">#F5F7FA</color>       <!-- 页面背景 -->
+    <color name="white">#FFFFFF</color>            <!-- 卡片主背景 -->
+    <color name="divider">#E5E8EE</color>          <!-- 分隔线（浅灰派生） -->
+    <color name="error_red">#C0392B</color>        <!-- 错误状态（仅状态色） -->
+</resources>

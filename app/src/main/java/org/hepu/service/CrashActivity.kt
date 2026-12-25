@@ -23,15 +23,19 @@ class CrashActivity : Activity() {
             ?: "（没有崩溃记录）"
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFFF5F7FA.toInt())
             setPadding(36, 48, 36, 36)
         }
         root.addView(TextView(this).apply {
             text = "赫普服务遇到错误"
             textSize = 22f
+            setTextColor(0xFF1A365D.toInt())
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         val tv = TextView(this).apply {
             text = trace
             textSize = 11f
+            setTextColor(0xFF1A1A2E.toInt())
             setTextIsSelectable(true)
             setPadding(0, 24, 0, 24)
         }

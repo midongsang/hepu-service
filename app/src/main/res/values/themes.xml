@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 赫普主题：按 hepu-os docs/architecture/BRAND_GUIDE.md（HEPU 蓝 #1A365D 为主色/强调色，浅灰 #F5F7FA 为页面底） -->
+<resources>
+    <style name="HepuTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/hepu_blue</item>
+        <item name="android:colorPrimaryDark">@color/hepu_blue</item>
+        <item name="android:colorAccent">@color/hepu_blue</item>
+        <item name="android:windowBackground">@color/light_gray</item>
+        <item name="android:textColorPrimary">@color/dark_gray</item>
+        <item name="android:statusBarColor">@color/light_gray</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

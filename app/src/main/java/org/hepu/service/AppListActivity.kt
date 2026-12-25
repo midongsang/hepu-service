@@ -29,19 +29,19 @@ class AppListActivity : Activity() {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFFF2F4F7.toInt())
+            setBackgroundColor(0xFFF5F7FA.toInt())
             setPadding(dp(16), dp(24), dp(16), dp(24))
         }
         root.addView(TextView(this).apply {
             text = "已安装应用"
             textSize = 24f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(0xFF1A1C1E.toInt())
+            setTextColor(0xFF1A365D.toInt())
         })
         emptyText = TextView(this).apply {
             text = "还没有安装任何应用。\n回到「赫普服务」→ 安装本地 HUG 包。"
             textSize = 14f
-            setTextColor(0xFF6B7078.toInt())
+            setTextColor(0xFF6B7280.toInt())
             setPadding(0, dp(16), 0, 0)
         }
         root.addView(emptyText)
@@ -78,7 +78,7 @@ class AppListActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
         }
         val bmp = loadIcon(a)
-        if (bmp != null) icon.setImageBitmap(bmp) else icon.setImageResource(R.drawable.ic_hepu)
+        if (bmp != null) icon.setImageBitmap(bmp) else icon.setImageResource(R.mipmap.ic_launcher)
         card.addView(icon)
 
         val texts = LinearLayout(this).apply {
@@ -88,12 +88,12 @@ class AppListActivity : Activity() {
         texts.addView(TextView(this).apply {
             text = a.name
             textSize = 17f
-            setTextColor(0xFF1A1C1E.toInt())
+            setTextColor(0xFF1A1A2E.toInt())
         })
         texts.addView(TextView(this).apply {
             text = "${a.appId} · ${a.version} · ${a.runtime} · ${a.category}"
             textSize = 12f
-            setTextColor(0xFF6B7078.toInt())
+            setTextColor(0xFF6B7280.toInt())
             setPadding(0, dp(2), 0, 0)
         })
         card.addView(texts)
