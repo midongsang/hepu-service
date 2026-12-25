@@ -146,3 +146,4 @@ APK 模块（v0 可先单 module，后续拆）：
 - [Linux 游戏与软件安装规范化](https://github.com/midongsang/hepu-os/blob/main/docs/planning/LINUX_SOFTWARE_INSTALL_PLAN_2026-12-21.md)（HUG3 / I0–I6）
 - [原生工具链路线](https://github.com/midongsang/hepu-os/blob/main/docs/planning/NATIVE_TOOLCHAIN_ROADMAP_2026-12-16.md)（G1–G5）
 - [路线图](https://github.com/midongsang/hepu-os/blob/main/docs/planning/ROADMAP.md)
+A3 设计（2026-12-25 提出，待评审）：[A3 共享画布 + 输入环设计](A3_GFX_SHARED_CANVAS_DESIGN_2026-12-25.md) —— 共享文件（控制页 + 双缓冲帧存 + 64 条事件环）经 `HEPU_UX_SHM` 路径传给程序，程序侧 `hepu_ux.h` 纯 `mmap` 写像素，App 侧 `DisplayActivity` 轮询 `frame_seq` 贴图并写触摸/按键事件；里程碑 A3-1（SDK+示例+宿主模拟）→ A3-2（DisplayActivity+单测）→ A3-3（真机）。
