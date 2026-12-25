@@ -152,4 +152,4 @@ A3 进度（2026-12-25）：A3-1 + A3-2 已做进 0.3.0（`hepu_ux.h/.c`、`hell
 
 A2 进度（2026-12-25）：hepu-os 提交 `f14df23` 给 `hbuild` 加了 `--target android-arm64`（外部 zig 交叉编译 + `pack` 写 arm64 manifest/session），`hug` ELF 检查接受 aarch64；hepu-service 已用 `HugParser` 验证其产物 `samples/sample-hbuild-android.hug`，见 [HPS A2 状态](../status/HPS_A2_HBUILD_ANDROID_TARGET_2026-12-25.md)。真机运行待用户确认。
 
-A4 进度（2026-12-25）：0.4.0 完成运行层收口——崩溃示例 `samples/sample-crash-arm64.hug`、日志回传 `RunLogStore`（`files/logs/<appId>.log`，RunActivity 显示已保存提示）、10 次连续启动/退出 + 10 次崩溃捕获宿主自测通过（`tools/native/stress-runner.sh`），见 [HPS 0.4.0 状态](../status/HPS_0_4_0_M3_A4_RUNNER_API_2026-12-25.md)；真机复测待用户。M3 验收（关屏/后台返回/崩溃日志）待真机确认后闭环，下一步 M4 在线商店规划/实现。
+A4 进度（2026-12-25）：0.4.0 完成运行层收口——崩溃示例 `samples/sample-crash-arm64.hug`、日志回传 `RunLogStore`（`files/logs/<appId>.log`，RunActivity 显示已保存提示）、10 次连续启动/退出 + 10 次崩溃捕获宿主自测通过（`tools/native/stress-runner.sh`），见 [HPS 0.4.0 状态](../status/HPS_0_4_0_M3_A4_RUNNER_API_2026-12-25.md)；**真机复测成功（0.4.0 截图：崩溃退出码 139、signal 11 诊断、日志已保存提示），M3 全部闭环**；下一步 M4 在线商店。

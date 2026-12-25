@@ -3,7 +3,7 @@
 - 日期：2026-12-25
 - 版本：0.4.0（versionCode 12；APK 其余功能与 0.3.2 相同）
 - 证据：`docs/status/evidence-hps-0-4-0-2026-12-25/`
-- 状态：**本机自测通过；真机待用户复测**（崩溃示例 + 日志保存提示）。
+- 状态：**真机复测成功**（华为 EMUI，0.4.0 + `sample-crash-arm64.hug`）：崩溃被捕获、运行层打印 `signal 11 addr/pc/sp/pc_in_image` 诊断、运行页显示「程序被信号 11 终止（退出码 139）」与「运行日志已保存：files/logs/com.hepu.sample.crash.log」；截图 `real-device-0.4.0-crash-log.png`。**M3（A1/A2/A3/A4）全部闭环。**
 
 ## 1. 做了什么
 | 项 | 说明 |
@@ -25,3 +25,9 @@
 2. 安装 `samples/sample-crash-arm64.hug` →「已安装应用」→「赫普示例 · 崩溃日志」→「运行」：期望运行页红字「程序异常结束 · 退出码 139 · 耗时 … ms」「程序被信号 11 终止（退出码 139）…」，输出里有 `CRASH-SAMPLE-BEGIN` 与 `hepu-runner[inproc]: signal 11 addr=0x0 pc=0x… sp=0x… pc_in_image=+0x…`；状态卡片底部有「运行日志已保存：files/logs/com.hepu.sample.crash.log」。
 3. 再点「重新运行」几次（或对 `sample-hello-arm64.hug` 连续点 10 次「重新运行」）：每次都正常出结果、不崩；成功运行后底部同样有日志提示。
 4. （可选）把日志文件内容贴回来（`/data/user/0/org.hepu.service/files/logs/com.hepu.sample.crash.log`，需 adb 或文件管理器）即可确认日志回传内容。
+
+## 4. 真机结果（0.4.0，华为 EMUI，截图 `real-device-0.4.0-crash-log.png`）
+- 运行 · 赫普示例 · 崩溃日志：`程序异常结束 · 退出码 139 · 耗时 106 ms`；`程序被信号 11 终止（退出码 139）；若上面有 hepu-runner[inproc] 的 signal/pc 诊断，请发给开发者`。
+- 状态卡片底部：`运行日志已保存：files/logs/com.hepu.sample.crash.log（失败/崩溃请把这份日志发给开发者）`。
+- 程序输出：`CRASH-SAMPLE-BEGIN`、`about to dereference NULL on purpose...`、`hepu-runner[inproc]: signal 11 addr=0x0 pc=0x1010604 sp=0x7305253d70 pc_in_image=+0x10604`（先 exec 三路 EACCES → 回退进程内装载，与 0.2.x 一致）。
+- 结论：崩溃捕获（信号/地址/pc/相对镜像偏移/栈）与运行日志回传真机验证通过，M3 验收（运行层 arm64 CLI + 交叉构建 + 图形上屏/触摸 + 崩溃日志）全部闭环。
