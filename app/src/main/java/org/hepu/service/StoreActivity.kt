@@ -67,7 +67,7 @@ class StoreActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "不需要自建服务器：填任意 HTTPS 静态 repo.json 地址（GitHub Releases/Pages、Gitee 静态页等）。可直接用预置的示例源，地址也可以自己换。"
+            text = "不需要自建服务器：填任意 HTTPS 静态 repo.json 地址，或直接用预置示例源（国内镜像 gh-proxy / ghproxy 优先，连不上自动回退到 GitHub）。"
             textSize = 12f
             setTextColor(COL_SUB)
             setLineSpacing(0f, 1.4f)
@@ -100,7 +100,7 @@ class StoreActivity : Activity() {
             backgroundTintList = null
             stateListAnimator = null
             setOnClickListener {
-                SourceStore.set(applicationContext, "http", AppStore.DEFAULT_REPO_URL)
+                SourceStore.set(applicationContext, "auto", "")
                 updateSourceText()
                 refresh()
             }
@@ -152,8 +152,11 @@ class StoreActivity : Activity() {
         val k = SourceStore.kind(applicationContext)
         val v = SourceStore.value(applicationContext)
         sourceText.text = when (k) {
+            "auto" -> "当前应用源：示例源（自动镜像回退）\n" +
+                "① gh-proxy.com（国内镜像）\n② ghproxy.net（国内镜像）\n③ github.com（直连）" +
+                (if (SourceStore.lastGood(applicationContext).isNotEmpty()) "\n上次可用：${AppStore.hostOf(SourceStore.lastGood(applicationContext))}" else "")
             "http" -> "当前应用源：HTTPS 静态源\n$v"
-            else -> "当前应用源：未设置（点「使用示例源」，或填自己的 HTTPS 静态 repo.json 地址）"
+            else -> "当前应用源：未设置（点「使用示例源」用国内镜像，或填自己的 HTTPS 静态 repo.json 地址）"
         }
     }
 
@@ -167,7 +170,7 @@ class StoreActivity : Activity() {
         val edit = EditText(this).apply {
             hint = "https://…/repo.json"
             setSingleLine(true)
-            setText(if (SourceStore.kind(applicationContext) == "http") SourceStore.value(applicationContext) else AppStore.DEFAULT_REPO_URL)
+            setText(if (SourceStore.kind(applicationContext) == "http") SourceStore.value(applicationContext) else AppStore.DEFAULT_REPO_URLS.first { it.contains("github.com/midongsang") })
         }
         AlertDialog.Builder(this)
             .setTitle("HTTPS 静态应用源")
@@ -195,13 +198,14 @@ class StoreActivity : Activity() {
         setStatus("正在读取应用源…")
         io.execute {
             try {
-                val idx = store.fetchIndex()
+                val res = store.fetchIndex()
                 val installed = try { installer.listInstalled().associateBy { it.appId } } catch (_: Exception) { emptyMap() }
                 main.post {
                     if (isFinishing || isDestroyed) return@post
                     refreshBtn.isEnabled = true
-                    setStatus("应用源：${idx.name} · 共 ${idx.apps.size} 个应用")
-                    render(idx, installed)
+                    updateSourceText()
+                    setStatus("应用源：${res.index.name} · 共 ${res.index.apps.size} 个应用（来源 ${AppStore.hostOf(res.url)}）")
+                    render(res.index, installed)
                 }
             } catch (e: Exception) {
                 val msg = (e as? RepoException)?.message ?: "读取应用源失败：${e.message ?: e.javaClass.simpleName}"

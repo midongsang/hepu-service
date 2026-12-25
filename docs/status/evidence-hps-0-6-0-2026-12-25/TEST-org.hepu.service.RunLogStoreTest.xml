@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.RunLogStoreTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:08:45" hostname="vefaas-26kyfsh9-xosjagudhn-dcn7ep82lvggq337uff0-sandbox" time="0.067">
+  <properties/>
+  <testcase name="sanitizesUnsafeAppIdAndFormatsTime" classname="org.hepu.service.RunLogStoreTest" time="0.034"/>
+  <testcase name="savesCrashLogWithDiagnostics" classname="org.hepu.service.RunLogStoreTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

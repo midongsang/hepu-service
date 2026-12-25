@@ -39,6 +39,28 @@ repo = {"schema": 1, "name": "赫普示例源", "generator": f"hepu-service {ver
 open(os.path.join(out, "repo.json"), "w", encoding="utf-8").write(json.dumps(repo, ensure_ascii=False, indent=2) + "\n")
 print(json.dumps(repo, ensure_ascii=False, indent=2))
 PY
+# 应用自身更新清单 update.json：指向同目录（同一 Release / 静态目录）的 APK
+APK="$ROOT/dist/hepu-service-$VER.apk"
+if [ -f "$APK" ]; then
+  python3 - "$OUT" "$APK" "$VER" <<'PY'
+import hashlib, json, os, re, sys
+out, apk, ver = sys.argv[1], sys.argv[2], sys.argv[3]
+gradle = open(os.path.join(os.path.dirname(out), "..", "app", "build.gradle"), encoding="utf-8").read() if False else None
+vc = None
+root = os.path.abspath(os.path.join(out, "..", ".."))
+for line in open(os.path.join(root, "app", "build.gradle"), encoding="utf-8"):
+    m = re.search(r"versionCode\s+(\d+)", line)
+    if m: vc = int(m.group(1))
+data = open(apk, "rb").read()
+notes = os.environ.get("UPDATE_NOTES", "应用源自带国内镜像（gh-proxy / ghproxy，失败自动回退 GitHub）；设置中心新增「检查更新」，可从应用源直接下载并校验新版本。")
+info = {
+    "version_code": vc, "version_name": ver, "apk": os.path.basename(apk),
+    "sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "notes": notes,
+}
+open(os.path.join(out, "update.json"), "w", encoding="utf-8").write(json.dumps(info, ensure_ascii=False, indent=2) + "\n")
+print("update.json:", json.dumps(info, ensure_ascii=False))
+PY
+fi
 ZIP="$ROOT/dist/hepu-sample-repo-$VER.zip"
 rm -f "$ZIP"
 (cd "$OUT" && zip -q -r "$ZIP" .)

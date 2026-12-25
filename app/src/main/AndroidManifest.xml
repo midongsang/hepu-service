@@ -3,6 +3,8 @@
 
     <!-- M4-lite 应用源：HTTPS 静态 repo.json 与包下载（不用自建服务器） -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 应用自身更新：把下载并校验过的 APK 交给系统安装器 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".HepuApp"
@@ -49,6 +51,12 @@
             android:label="@string/title_display"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="org.hepu.service.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <activity
             android:name=".StoreActivity"

@@ -14,7 +14,8 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.5.1.apk`（0.5.1：M4-lite 应用源——只保留 HTTPS 静态源，去掉本地仓库；预置 GitHub Release 示例源 `releases/latest/download/repo.json`，可自定义任意 HTTPS 静态 repo.json；SHA-256 校验后安装、已安装/可更新/运行、断网/404/坏包/空间不足中文提示；示例源已随 GitHub Release `v0.5.1` 发布；**本机单测 48 项通过 + 静态源 URL 免登录校验通过，真机待验证**）；`dist/hepu-service-0.5.0.apk`（0.5.0：含本地仓库，已按用户要求去掉，被 0.5.1 取代）；上一版 `dist/hepu-service-0.4.0.apk`（0.4.0：M3-A4 收口——崩溃示例 + 运行日志回传 `files/logs/<appId>.log` + 10 次稳定性/崩溃宿主自测，**已真机复测成功：崩溃退出码 139、signal 11 诊断（pc_in_image=+0x10604）、日志已保存提示**）；上一版 `dist/hepu-service-0.3.2.apk`（0.3.2，修复共享画布 R/B 互换：像素格式按本机 Bitmap 内存序自动 RGBA8888/BGRA8888，**已真机验证成功：三色条/点阵文字/十字线颜色正确、FRAME/EVENTS/TOUCH 持续更新**）；`dist/hepu-service-0.3.1.apk`（0.3.1，上屏/输入已真机跑通但颜色 R/B 互换）；`0.3.0`（ENOENT，已弃用）；上一版 `dist/hepu-service-0.2.2.apk`（**已在真机（华为 EMUI，内核 5.10.43 aarch64）验证：arm64 示例 HUG 可运行、输出 HELLO-NATIVE-OK、退出码 0**）
+- 交付物：`dist/hepu-service-0.6.0.apk`（0.6.0：应用源改为**国内镜像优先自动回退**——gh-proxy.com → ghproxy.net → github.com，包/更新清单跟随同一镜像，失败逐条提示并自动换下一个；设置中心「关于」新增**检查更新**，经 `update.json` 下载新版 APK 并 SHA-256 校验后交给系统安装器；示例源随 GitHub Release `v0.6.0` 发布；**本机单测 59 项通过 + 三条镜像路径免登录校验通过，真机待验证**）；上一版 `dist/hepu-service-0.5.1.apk`（0.5.1：仅 HTTPS 静态源 + GitHub Release 示例源，被 0.6.0 取代）；`dist/hepu-service-0.5.0.apk`（含本地仓库，已弃用）
+- 0.6.0 状态与证据：`docs/status/HPS_0_6_0_MIRROR_AND_SELF_UPDATE_2026-12-25.md`、`docs/status/evidence-hps-0-6-0-2026-12-25/`
 - 0.5.1 状态与证据：`docs/status/HPS_0_5_1_M4_HTTPS_ONLY_2026-12-25.md`、`docs/status/evidence-hps-0-5-1-2026-12-25/`；0.5.0（历史）：`HPS_0_5_0_M4_APP_SOURCE_2026-12-25.md`；设计 `docs/planning/M4_APP_SOURCE_DESIGN_2026-12-25.md`
 - 0.4.0 状态与证据：`docs/status/HPS_0_4_0_M3_A4_RUNNER_API_2026-12-25.md`、`docs/status/evidence-hps-0-4-0-2026-12-25/`
 - M3-A2 状态与证据（hepu-os `hbuild --target android-arm64`）：`docs/status/HPS_A2_HBUILD_ANDROID_TARGET_2026-12-25.md`、`docs/status/evidence-hps-a2-2026-12-25/`
@@ -64,4 +65,4 @@ ANDROID_HOME=<sdk> gradle --no-daemon :app:testReleaseUnitTest :app:assembleRele
 
 ## 当前不做（见状态文档 §3）
 
-运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 进程内装载运行并回显输出，真机验证）；M3-A2 完成（hepu-os `hbuild --target android-arm64` 交叉构建 → HUG → 真机运行，`HELLO-ANDROID-OK Linux aarch64`）；M3-A3 完成（共享画布/输入：0.3.2 真机验证成功——色条/点阵文字/琥珀十字线正确、FRAME/EVENTS/TOUCH 持续更新）；M3 验收（含崩溃日志、后台/关屏生命周期）真机闭环；M4-lite 静态应用源已实现（0.5.1，仅 HTTPS 静态 repo.json + GitHub Release 预置示例源，无服务器，真机待验证）；未做：音频、包内 Ed25519 验签、自动更新检查、开发者/第三方接入/社区（需要服务端的部分继续搁置）。
+运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 进程内装载运行并回显输出，真机验证）；M3-A2 完成（hepu-os `hbuild --target android-arm64` 交叉构建 → HUG → 真机运行，`HELLO-ANDROID-OK Linux aarch64`）；M3-A3 完成（共享画布/输入：0.3.2 真机验证成功——色条/点阵文字/琥珀十字线正确、FRAME/EVENTS/TOUCH 持续更新）；M3 验收（含崩溃日志、后台/关屏生命周期）真机闭环；M4-lite 静态应用源已实现（0.6.0：仅 HTTPS 静态源，预置源国内镜像自动回退，设置中心可检查并安装自身更新，无服务器；本机验证完成，真机待验证）；未做：音频、包内 Ed25519 验签、自动更新检查、开发者/第三方接入/社区（需要服务端的部分继续搁置）。

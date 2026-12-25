@@ -1,6 +1,6 @@
 # M4-lite 静态应用源设计（不需要服务器）
 
-日期：2026-12-25　版本：0.5.0（versionCode 13）；**0.5.1 修订：去掉本地仓库，只保留 HTTPS 静态源，并预置 GitHub Release 示例源**
+日期：2026-12-25　版本：0.5.0（versionCode 13）；0.5.1 修订：去掉本地仓库，只保留 HTTPS 静态源，并预置 GitHub Release 示例源；**0.6.0 修订：示例源改为国内镜像优先自动回退（gh-proxy → ghproxy → GitHub），并新增「检查更新」（update.json + 自更新 APK）**
 
 ## 背景与约束
 
@@ -30,8 +30,12 @@ App 端只做「读索引 → 按需取包 → 校验 SHA-256 → 走现有 HugI
 
 填 `https://…/repo.json`（GitHub Releases / Pages、Gitee 静态页、任何静态文件托管均可，不需要服务器程序）。
 
-- **预置示例源**：「使用示例源」= `https://github.com/midongsang/hepu-service/releases/latest/download/repo.json`，
-  由 `v0.5.1` Release 资产的 `repo.json` + 4 个 `.hug` 提供（`releases/latest/download/<资产名>` 会 302 到 CDN，客户端自动跟随）。
+- **预置示例源（0.6.0：国内镜像优先）**：「使用示例源」按顺序尝试（第一个成功即用，并记住下次优先）：
+  1. `https://gh-proxy.com/https://github.com/midongsang/hepu-service/releases/latest/download/repo.json`
+  2. `https://ghproxy.net/https://github.com/midongsang/hepu-service/releases/latest/download/repo.json`
+  3. `https://github.com/midongsang/hepu-service/releases/latest/download/repo.json`
+  包与 `update.json` 都跟随同一个镜像取（同目录相对路径）；某个镜像挂了或包 sha 不符会自动换下一个。全部失败时逐条列出每个地址的原因。
+  镜像均为静态转发（GitHub Release 资产），不需要我们自己的服务器。
 - **自定义**：「自定义 HTTPS 源」输入自己的 `repo.json` 地址，可随时改。
 - 索引与包都要求 `https://`（明文 http 一律拒绝；单元测试用 `requireHttps=false` 走本机 HTTP）。
 - 包地址 = `repo.json` 的 URL 同目录 + `entry`；下载到 `files/repo-cache/entry.part` → 完整后改名；下载前检查 `usableSpace`。
@@ -66,6 +70,13 @@ App 端只做「读索引 → 按需取包 → 校验 SHA-256 → 走现有 HugI
 
 `tools/repo/make-repo.sh`：把 `samples/` 里 4 个 arm64 示例包（arm64 hello / 共享画布 / 崩溃日志 / hbuild 交叉编译）生成
 `dist/repo/repo.json` + 包文件，并打成 `dist/hepu-sample-repo-<ver>.zip`（备用：上传到其它静态托管）；随版本作为同一 GitHub Release 资产发布。
+
+## 检查更新（0.6.0，赫普服务自身）
+
+- 同一 Release / 静态目录的 `update.json`：`{"version_code":15,"version_name":"0.6.0","apk":"hepu-service-0.6.0.apk","sha256":"…","size":785673,"notes":"…"}`，由 `tools/repo/make-repo.sh` 生成。
+- 设置中心 → 关于 →「检查更新」：经当前应用源的候选地址（镜像顺序）取 `update.json` → 比 `versionCode` → 有新版则提示并「下载并安装」→
+  下载到 `files/updates/<apk>` → **SHA-256 校验** → `ApkProvider`（`content://org.hepu.service.apk/<apk>`，只读、仅限 `files/updates/` 的 .apk）交给系统安装器；
+  需要 `REQUEST_INSTALL_PACKAGES` 权限与用户在系统里允许本应用「安装未知应用」。
 
 ## 不做 / 留待后续
 

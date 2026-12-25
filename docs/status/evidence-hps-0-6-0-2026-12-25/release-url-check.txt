@@ -1,0 +1,5 @@
+# 2026-12-25 免登录校验：三条国内/直连路径都拿到 v0.6.0 最新资产，sha 与清单一致
+[gh-proxy.com] repo.json 200, update.json 200 (0.6.0/15), sample-gfx-arm64.hug 200 sha OK, hepu-service-0.6.0.apk 200 sha OK (≈1–2s)
+[ghproxy.net]  repo.json 200, update.json 200 (0.6.0/15), sample-gfx-arm64.hug 200 sha OK, hepu-service-0.6.0.apk 200 sha OK
+[github.com]   repo.json 200, update.json 200 (0.6.0/15), sample-gfx-arm64.hug 200 sha OK, hepu-service-0.6.0.apk 200 sha OK
+默认候选顺序：gh-proxy.com → ghproxy.net → github.com（前一个失败自动换下一个，包/update.json 跟随同目录镜像）

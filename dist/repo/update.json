@@ -1,0 +1,8 @@
+{
+  "version_code": 15,
+  "version_name": "0.6.0",
+  "apk": "hepu-service-0.6.0.apk",
+  "sha256": "a0f3f6f9cd8e7112834d3d0b68b78b1ec2c55d6132c611cbf47ccf6bb0387f0e",
+  "size": 785673,
+  "notes": "应用源自带国内镜像（gh-proxy / ghproxy，失败自动回退 GitHub）；设置中心新增「检查更新」，可从应用源直接下载并校验新版本。"
+}

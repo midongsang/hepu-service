@@ -24,19 +24,22 @@ import java.net.ServerSocket
 class AppStoreTest {
     private val ctx get() = RuntimeEnvironment.getApplication()
     private lateinit var store: AppStore
-    private var server: MiniServer? = null
+    private var server: TestHttpServer? = null
+    private lateinit var savedDefaultUrls: List<String>
 
     @Before
     fun setUp() {
         SourceStore.clear(ctx)
         File(ctx.filesDir, "apps").deleteRecursively()
         File(ctx.filesDir, "repo-cache").deleteRecursively()
+        savedDefaultUrls = AppStore.DEFAULT_REPO_URLS
         store = AppStore(ctx, requireHttps = false)
     }
 
     @After
     fun tearDown() {
         server?.close()
+        AppStore.DEFAULT_REPO_URLS = savedDefaultUrls
     }
 
     private fun sampleHug(): File = File("src/test/resources/sample-crash-arm64.hug").let {
@@ -46,47 +49,10 @@ class AppStoreTest {
     private fun repoJson(name: String, entry: String, sha: String, size: Long) =
         """{"schema":1,"name":"$name","apps":[{"app_id":"com.hepu.sample.crash","name":"赫普示例 · 崩溃日志","version":"1.0.0","entry":"$entry","sha256":"$sha","size":$size,"session":"none"}]}"""
 
-    /** 极简本机 HTTP/1.1 服务（测试用；android.jar 里没有 com.sun.net.httpserver）。支持 302 跳转。 */
-    private class MiniServer(private val files: Map<String, ByteArray>, private val redirects: Map<String, String> = emptyMap()) : Closeable {
-        private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
-        val port: Int get() = socket.localPort
-        @Volatile private var running = true
-        private val thread = Thread {
-            while (running) {
-                try {
-                    socket.accept().use { c ->
-                        val reader = c.getInputStream().bufferedReader(Charsets.ISO_8859_1)
-                        val line = reader.readLine() ?: return@use
-                        val path = line.split(" ").getOrElse(1) { "/" }.substringBefore('?').removePrefix("/")
-                        while (true) { val h = reader.readLine() ?: break; if (h.isEmpty()) break }
-                        val loc = redirects[path]
-                        val data = if (loc == null) files[path] else null
-                        val out = c.getOutputStream()
-                        if (loc != null) {
-                            out.write("HTTP/1.1 302 Found\r\nLocation: $loc\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
-                        } else if (data == null) {
-                            out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
-                        } else {
-                            out.write(("HTTP/1.1 200 OK\r\nContent-Length: ${data.size}\r\nConnection: close\r\n\r\n").toByteArray())
-                            out.write(data)
-                        }
-                        out.flush()
-                    }
-                } catch (_: Exception) {
-                }
-            }
-        }.apply { isDaemon = true; start() }
-
-        override fun close() {
-            running = false
-            try { socket.close() } catch (_: Exception) {}
-        }
-    }
-
     private fun serve(files: Map<String, ByteArray>, redirects: Map<String, String> = emptyMap()): String {
-        val s = MiniServer(files, redirects)
+        val s = TestHttpServer(files, redirects)
         server = s
-        return "http://127.0.0.1:${s.port}"
+        return s.baseUrl
     }
 
     @Test
@@ -100,16 +66,79 @@ class AppStoreTest {
             mapOf("latest/download/repo.json" to "/assets/repo.json", "latest/download/sample-crash-arm64.hug" to "/assets/sample-crash-arm64.hug")
         )
         SourceStore.set(ctx, "http", "$base/latest/download/repo.json")
-        val idx = store.fetchIndex()
+        val idx = store.fetchIndex().index
         assertEquals("跳转源", idx.name)
         val pkg = store.install(idx.apps[0])
         assertEquals("com.hepu.sample.crash", pkg.appId)
     }
 
     @Test
-    fun defaultSourceIsHttpsGithubRelease() {
-        assertTrue(AppStore.DEFAULT_REPO_URL.startsWith("https://github.com/"))
-        assertTrue(AppStore.DEFAULT_REPO_URL.endsWith("/releases/latest/download/repo.json"))
+    fun defaultSourcePrefersDomesticMirrorsThenGithub() {
+        val urls = AppStore.DEFAULT_REPO_URLS
+        assertTrue(urls.size >= 3)
+        assertTrue(urls[0].startsWith("https://gh-proxy.com/https://github.com/"))
+        assertTrue(urls[1].startsWith("https://ghproxy.net/https://github.com/"))
+        assertTrue(urls.last() == "https://github.com/midongsang/hepu-service/releases/latest/download/repo.json")
+        assertTrue(urls.all { it.endsWith("/repo.json") })
+    }
+
+    @Test
+    fun autoModeFallsBackToNextMirrorAndRemembersIt() {
+        val hug = sampleHug().readBytes()
+        val sha = RepoParser.sha256(sampleHug())
+        val live = serve(mapOf(
+            "repo.json" to repoJson("镜像源", "sample-crash-arm64.hug", sha, hug.size.toLong()).toByteArray(),
+            "sample-crash-arm64.hug" to hug
+        ))
+        val dead = deadLocalUrl()
+        AppStore.DEFAULT_REPO_URLS = listOf("$dead/repo.json", "$live/repo.json")
+        SourceStore.set(ctx, "auto", "")
+        val res = store.fetchIndex()
+        assertEquals("镜像源", res.index.name)
+        assertEquals("$live/repo.json", res.url)
+        assertEquals("$live/repo.json", SourceStore.lastGood(ctx))
+        // 候选顺序：上次成功的排最前
+        assertEquals("$live/repo.json", store.candidateIndexUrls().first())
+        // 包也从同一个镜像取
+        val pkg = store.install(res.index.apps[0])
+        assertEquals("com.hepu.sample.crash", pkg.appId)
+    }
+
+    @Test
+    fun autoModeAggregatesErrorsWhenAllMirrorsFail() {
+        val dead1 = deadLocalUrl(); val dead2 = deadLocalUrl()
+        AppStore.DEFAULT_REPO_URLS = listOf(dead1, dead2)
+        SourceStore.set(ctx, "auto", "")
+        try {
+            store.fetchIndex()
+            fail("应当失败")
+        } catch (e: RepoException) {
+            assertTrue(e.message!!.contains("所有地址都连不上"))
+            assertTrue(e.message!!.contains(dead1))
+            assertTrue(e.message!!.contains(dead2))
+        }
+    }
+
+    @Test
+    fun autoModeSkipsStaleMirrorWithBadShaAndUsesNext() {
+        val hug = sampleHug().readBytes()
+        val sha = RepoParser.sha256(sampleHug())
+        val badMirror = serve(mapOf(
+            "repo.json" to repoJson("旧镜像", "sample-crash-arm64.hug", sha, hug.size.toLong()).toByteArray(),
+            "sample-crash-arm64.hug" to hug.copyOf().also { it[0] = (it[0].toInt() xor 0xFF).toByte() }
+        ))
+        val goodMirror = TestHttpServer(mapOf("sample-crash-arm64.hug" to hug))
+        try {
+            AppStore.DEFAULT_REPO_URLS = listOf("${badMirror}/repo.json", "${goodMirror.baseUrl}/repo.json")
+            SourceStore.set(ctx, "auto", "")
+            val res = store.fetchIndex()
+            assertEquals("${badMirror}/repo.json", res.url)  // 索引一样，先命中第一个
+            // 第一个镜像的包是坏的 → 自动换下一个镜像取到好包
+            val f = store.fetchPackage(res.index.apps[0])
+            assertEquals(sha, RepoParser.sha256(f))
+        } finally {
+            goodMirror.close()
+        }
     }
 
     @Test
@@ -121,7 +150,7 @@ class AppStoreTest {
             "sample-crash-arm64.hug" to hug
         ))
         SourceStore.set(ctx, "http", "$base/repo.json")
-        val idx = store.fetchIndex()
+        val idx = store.fetchIndex().index
         assertEquals("网络测试源", idx.name)
         val pkg = store.install(idx.apps[0])
         assertEquals("com.hepu.sample.crash", pkg.appId)
@@ -154,7 +183,7 @@ class AppStoreTest {
         ))
         SourceStore.set(ctx, "http", "$base/repo.json")
         try {
-            store.install(store.fetchIndex().apps[0])
+            store.install(store.fetchIndex().index.apps[0])
             fail("应当拒绝")
         } catch (e: RepoException) {
             assertTrue(e.message!!.contains("校验失败（SHA-256 不一致）"))

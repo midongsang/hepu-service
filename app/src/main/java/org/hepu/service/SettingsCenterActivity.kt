@@ -32,6 +32,7 @@ class SettingsCenterActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var busyDialog: AlertDialog? = null
+    private var busyText: TextView? = null
 
     private val density by lazy { resources.displayMetrics.density }
     private fun dp(v: Int) = (v * density + 0.5f).toInt()
@@ -189,13 +190,14 @@ class SettingsCenterActivity : Activity() {
         val aboutBody = TextView(this).apply {
             text = "赫普服务 $versionName · 本地离线版\n" +
                 "系统：Android API ${Build.VERSION.SDK_INT}（Android 8.0 及以上均可安装）\n" +
-                "当前版本提供：设置入口、本地账号、HUG2 安装/卸载、arm64 原生运行层（CLI / 共享画布 / 崩溃日志）、应用源（本地仓库或 HTTPS 静态 repo.json，无需服务器）。\n" +
+                "当前版本提供：设置入口、本地账号、HUG2 安装/卸载、arm64 原生运行层（CLI / 共享画布 / 崩溃日志）、应用源（HTTPS 静态 repo.json，国内镜像自动回退）、检查更新。\n" +
                 "开发者服务、第三方接入与社区将在后续版本开放。"
             textSize = 13f
             setTextColor(COL_TEXT)
             setLineSpacing(0f, 1.6f)
         }
         aboutCard.addView(aboutBody)
+        addRow(aboutCard, "检查更新", "当前版本 $versionName · 从应用源/国内镜像检查赫普服务新版本") { checkUpdate(versionName) }
         root.addView(aboutCard)
 
         return ScrollView(this).apply { addView(root) }
@@ -394,17 +396,104 @@ class SettingsCenterActivity : Activity() {
             setPadding(dp(24), dp(20), dp(24), dp(20))
         }
         box.addView(ProgressBar(this))
-        box.addView(TextView(this).apply {
+        val tv = TextView(this).apply {
             this.text = text
             textSize = 15f
             setPadding(dp(16), 0, 0, 0)
-        })
+        }
+        busyText = tv
+        box.addView(tv)
         busyDialog = AlertDialog.Builder(this).setView(box).setCancelable(false).show()
+    }
+
+    private fun setBusyText(text: String) {
+        busyText?.text = text
     }
 
     private fun hideBusy() {
         busyDialog?.dismiss()
         busyDialog = null
+        busyText = null
+    }
+
+    // ---------- 检查更新（赫普服务自身，走应用源同目录的 update.json；自动模式按镜像回退） ----------
+    private fun checkUpdate(versionName: String) {
+        if (SourceStore.kind(this).isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle("检查更新")
+                .setMessage("还没有设置应用源。请先到「应用源（商店）」点「使用示例源」（国内镜像优先）或填 HTTPS 静态源，再回来检查更新。")
+                .setNegativeButton("关闭", null)
+                .setPositiveButton("去应用源") { _, _ -> startActivity(Intent(this, StoreActivity::class.java)) }
+                .show()
+            return
+        }
+        showBusy("正在检查更新…")
+        io.execute {
+            try {
+                val info = UpdateChecker.fetch(AppStore(applicationContext))
+                val cur = UpdateChecker.currentVersionCode(applicationContext)
+                main.post {
+                    hideBusy()
+                    if (!UpdateChecker.isNewer(info, cur)) {
+                        AlertDialog.Builder(this)
+                            .setTitle("检查更新")
+                            .setMessage("已是最新版本（$versionName）。")
+                            .setPositiveButton("好", null)
+                            .show()
+                    } else {
+                        val notes = if (info.notes.isNotEmpty()) "\n${info.notes}\n" else ""
+                        AlertDialog.Builder(this)
+                            .setTitle("发现新版本 ${info.versionName}")
+                            .setMessage("当前版本 $versionName（$cur）\n新版本 ${info.versionName}（${info.versionCode}）· ${AppStore.formatSize(info.size)}\n$notes\n下载后会校验 SHA-256，再交给系统安装器安装（需允许本应用「安装未知应用」）。")
+                            .setNegativeButton("以后再说", null)
+                            .setPositiveButton("下载并安装") { _, _ -> doUpdate(info) }
+                            .show()
+                    }
+                }
+            } catch (e: Exception) {
+                main.post {
+                    hideBusy()
+                    AlertDialog.Builder(this)
+                        .setTitle("检查更新失败")
+                        .setMessage(e.message ?: e.javaClass.simpleName)
+                        .setPositiveButton("好", null)
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun doUpdate(info: UpdateInfo) {
+        showBusy("正在下载 ${info.apk}…")
+        io.execute {
+            try {
+                val apk = UpdateChecker.downloadApk(AppStore(applicationContext), info) { done, total ->
+                    val pct = if (total > 0) " ${done * 100 / total}%" else ""
+                    main.post { setBusyText("正在下载 ${info.apk}：${AppStore.formatSize(done)}$pct") }
+                }
+                main.post {
+                    hideBusy()
+                    try {
+                        startActivity(UpdateChecker.installIntent(apk))
+                    } catch (e: Exception) {
+                        AlertDialog.Builder(this)
+                            .setTitle("无法启动系统安装器")
+                            .setMessage("APK 已下载并校验：files/updates/${apk.name}\n请确认已在系统设置允许本应用「安装未知应用」。\n${e.message ?: ""}")
+                            .setPositiveButton("好", null)
+                            .show()
+                    }
+                }
+            } catch (e: Exception) {
+                main.post {
+                    hideBusy()
+                    AlertDialog.Builder(this)
+                        .setTitle("下载更新失败")
+                        .setMessage(e.message ?: e.javaClass.simpleName)
+                        .setPositiveButton("好", null)
+                        .show()
+                }
+            }
+        }
     }
 
     private fun openUrl(url: String) {

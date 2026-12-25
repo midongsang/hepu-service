@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "name": "赫普示例源",
+  "generator": "hepu-service 0.6.0 tools/repo/make-repo.sh",
+  "apps": [
+    {
+      "app_id": "com.hepu.sample.arm64",
+      "name": "赫普示例（arm64）",
+      "version": "1.0.0",
+      "entry": "sample-hello-arm64.hug",
+      "sha256": "b0533ae95e7f03a47c71d036601b688c598a0bf0813911571df5da06de6871af",
+      "size": 24128,
+      "arch": "arm64",
+      "session": "none",
+      "description": "arm64 静态 hello：进程内 ELF 装载运行，输出 HELLO-ANDROID-OK。"
+    },
+    {
+      "app_id": "com.hepu.sample.gfx",
+      "name": "赫普示例 · 共享画布",
+      "version": "1.0.0",
+      "entry": "sample-gfx-arm64.hug",
+      "sha256": "0e9d030e51fcc14afade23db8bfd771f8d74b82af6698867d92c639caf4059e8",
+      "size": 50224,
+      "arch": "arm64",
+      "session": "display",
+      "description": "共享画布 + 触摸事件：三色条、点阵文字、触摸十字线（arm64）。"
+    },
+    {
+      "app_id": "com.hepu.sample.crash",
+      "name": "赫普示例 · 崩溃日志",
+      "version": "1.0.0",
+      "entry": "sample-crash-arm64.hug",
+      "sha256": "4d407ad26b1a8d26f7fd0ab5f6d07f02ec47e97e76503fc8246fa39e8560b09d",
+      "size": 6960,
+      "arch": "arm64",
+      "session": "none",
+      "description": "故意触发 SIGSEGV，验证崩溃诊断与运行日志保存。"
+    },
+    {
+      "app_id": "com.hepu.helloandroid",
+      "name": "赫普示例 · hbuild 交叉编译",
+      "version": "1.0.0",
+      "entry": "sample-hbuild-android.hug",
+      "sha256": "48b367270c215172127f077d62bddd300fdca0478ff71e9ffdc7f09c1371063a",
+      "size": 23200,
+      "arch": "arm64",
+      "session": "none",
+      "description": "用 hepu-os 的 hbuild --target android-arm64 编出的 hello。"
+    }
+  ]
+}

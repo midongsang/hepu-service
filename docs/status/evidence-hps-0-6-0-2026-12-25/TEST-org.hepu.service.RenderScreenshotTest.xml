@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.RenderScreenshotTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:08:40" hostname="vefaas-26kyfsh9-xosjagudhn-dcn7ep82lvggq337uff0-sandbox" time="5.565">
+  <properties/>
+  <testcase name="renderAppList" classname="org.hepu.service.RenderScreenshotTest" time="3.772"/>
+  <testcase name="renderLogin" classname="org.hepu.service.RenderScreenshotTest" time="0.414"/>
+  <testcase name="renderUxFrame" classname="org.hepu.service.RenderScreenshotTest" time="0.085"/>
+  <testcase name="renderRunPage" classname="org.hepu.service.RenderScreenshotTest" time="0.864"/>
+  <testcase name="renderSettingsCenter" classname="org.hepu.service.RenderScreenshotTest" time="0.43"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

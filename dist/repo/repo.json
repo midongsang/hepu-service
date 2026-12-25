@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "赫普示例源",
-  "generator": "hepu-service 0.5.1 tools/repo/make-repo.sh",
+  "generator": "hepu-service 0.6.0 tools/repo/make-repo.sh",
   "apps": [
     {
       "app_id": "com.hepu.sample.arm64",

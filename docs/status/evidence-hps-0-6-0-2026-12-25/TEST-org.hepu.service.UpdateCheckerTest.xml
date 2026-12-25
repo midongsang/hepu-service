@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.UpdateCheckerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:08:32" hostname="vefaas-26kyfsh9-xosjagudhn-dcn7ep82lvggq337uff0-sandbox" time="4.121">
+  <properties/>
+  <testcase name="downloadRejectsTamperedApk" classname="org.hepu.service.UpdateCheckerTest" time="3.611"/>
+  <testcase name="isNewerComparesVersionCode" classname="org.hepu.service.UpdateCheckerTest" time="0.062"/>
+  <testcase name="fetchWithoutSourceIsClear" classname="org.hepu.service.UpdateCheckerTest" time="0.064"/>
+  <testcase name="rejectsBadUpdateJson" classname="org.hepu.service.UpdateCheckerTest" time="0.069"/>
+  <testcase name="providerServesOnlyApksInUpdatesDir" classname="org.hepu.service.UpdateCheckerTest" time="0.148"/>
+  <testcase name="fetchAndDownloadVerifyOverMirrorsWithFallback" classname="org.hepu.service.UpdateCheckerTest" time="0.067"/>
+  <testcase name="installIntentPointsToOwnProvider" classname="org.hepu.service.UpdateCheckerTest" time="0.042"/>
+  <testcase name="parsesValidUpdateJson" classname="org.hepu.service.UpdateCheckerTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

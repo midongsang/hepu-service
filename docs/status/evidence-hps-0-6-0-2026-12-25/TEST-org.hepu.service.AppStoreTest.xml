@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.AppStoreTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:08:39" hostname="vefaas-26kyfsh9-xosjagudhn-dcn7ep82lvggq337uff0-sandbox" time="0.51">
+  <properties/>
+  <testcase name="resolveUrlHandlesQueryAndNesting" classname="org.hepu.service.AppStoreTest" time="0.04"/>
+  <testcase name="defaultSourcePrefersDomesticMirrorsThenGithub" classname="org.hepu.service.AppStoreTest" time="0.054"/>
+  <testcase name="httpsEnforcedForRemoteSources" classname="org.hepu.service.AppStoreTest" time="0.041"/>
+  <testcase name="formatSizeIsHumanReadable" classname="org.hepu.service.AppStoreTest" time="0.049"/>
+  <testcase name="connectionRefusedGivesChineseError" classname="org.hepu.service.AppStoreTest" time="0.044"/>
+  <testcase name="follows302RedirectsLikeGithubReleases" classname="org.hepu.service.AppStoreTest" time="0.062"/>
+  <testcase name="autoModeSkipsStaleMirrorWithBadShaAndUsesNext" classname="org.hepu.service.AppStoreTest" time="0.051"/>
+  <testcase name="httpsSourceFlowWorksAndCaches" classname="org.hepu.service.AppStoreTest" time="0.043"/>
+  <testcase name="autoModeAggregatesErrorsWhenAllMirrorsFail" classname="org.hepu.service.AppStoreTest" time="0.03"/>
+  <testcase name="httpCorruptedPackageIsRejected" classname="org.hepu.service.AppStoreTest" time="0.031"/>
+  <testcase name="autoModeFallsBackToNextMirrorAndRemembersIt" classname="org.hepu.service.AppStoreTest" time="0.037"/>
+  <testcase name="http404GivesChineseError" classname="org.hepu.service.AppStoreTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
