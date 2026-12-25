@@ -128,6 +128,23 @@ class SettingsCenterActivity : Activity() {
         accountCard.addView(row)
         root.addView(accountCard)
 
+        // 系统里的位置：说清楚能从哪里进（Android 不允许普通应用把条目加到设置一级列表）
+        val locCard = card()
+        locCard.addView(sectionLabel("系统里的位置"))
+        locCard.addView(TextView(this).apply {
+            text = "Android 不允许普通应用把条目加到「设置」一级列表（一级里的「Google」是系统预留给 GMS 的）。赫普服务在系统里的入口有："
+            textSize = 12f
+            setTextColor(COL_SUB)
+            setLineSpacing(0f, 1.5f)
+            setPadding(0, dp(2), 0, dp(4))
+        })
+        addRow(locCard, "账号", "设置 → 账号 → 赫普 · 点此直达添加账号") { openSystemAccounts() }
+        addRow(locCard, "应用信息", "设置 → 应用 → 赫普服务（权限、存储、卸载）") { openAppDetails() }
+        addRow(locCard, "通知栏快捷开关", "下拉通知栏 → 编辑磁贴 → 添加「赫普服务」，点一下即打开本页") {
+            toast("下拉通知栏，点「编辑」（铅笔图标），把「赫普服务」拖到常用开关区")
+        }
+        root.addView(locCard)
+
         // 服务
         val serviceCard = card()
         serviceCard.addView(sectionLabel("服务"))
@@ -278,6 +295,14 @@ class SettingsCenterActivity : Activity() {
             startActivity(Intent(Settings.ACTION_SYNC_SETTINGS))
         } catch (e: Exception) {
             toast("无法打开系统账号设置，请手动进入：设置 → 账号")
+        }
+    }
+
+    private fun openAppDetails() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+        } catch (e: Exception) {
+            toast("无法打开应用信息，请手动进入：设置 → 应用 → 赫普服务")
         }
     }
 

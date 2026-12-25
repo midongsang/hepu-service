@@ -65,6 +65,42 @@ class ActivitySmokeTest {
     }
 
     @Test
+    fun settingsCenterExplainsSystemLocations() {
+        val c = Robolectric.buildActivity(SettingsCenterActivity::class.java).setup()
+        val root = c.get().findViewById<ViewGroup>(android.R.id.content)
+        assertNotNull(findTextByPrefix(root, "系统里的位置"))
+        assertNotNull(findTextByPrefix(root, "账号"))
+        assertNotNull(findTextByPrefix(root, "应用信息"))
+        assertNotNull(findTextByPrefix(root, "通知栏快捷开关"))
+        // 点「应用信息」→ 跳到系统应用详情页
+        (findTextByPrefix(root, "应用信息")!!.parent as View).performClick()
+        val started = org.robolectric.Shadows.shadowOf(c.get()).nextStartedActivity
+        assertEquals("android.settings.APPLICATION_DETAILS_SETTINGS", started.action)
+        assertEquals("package:org.hepu.service", started.dataString)
+    }
+
+    @Test
+    fun quickSettingsTileIsDeclaredAndOpensSettingsCenter() {
+        // 清单声明：QS_TILE 服务 + 系统要求的 BIND_QUICK_SETTINGS_TILE 权限
+        val svc = Robolectric.buildService(HepuTileService::class.java).create().get()
+        val pm = svc.packageManager
+        val resolved = pm.queryIntentServices(
+            android.content.Intent("android.service.quicksettings.action.QS_TILE"),
+            android.content.pm.PackageManager.GET_META_DATA
+        )
+        val mine = resolved.firstOrNull { it.serviceInfo.name == HepuTileService::class.java.name }
+        assertNotNull("清单里应声明 QS_TILE 服务", mine)
+        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", mine!!.serviceInfo.permission)
+
+        // 点磁贴 → 打开设置中心
+        svc.onClick()
+        // ShadowTileService 不是 ContextWrapper 影子，改用共享的启动记录（ShadowInstrumentation）观测
+        val started = org.robolectric.Shadows.shadowOf(org.robolectric.RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertNotNull(started)
+        assertEquals(SettingsCenterActivity::class.java.name, started.component?.className)
+    }
+
+    @Test
     fun crashScreenRenders() {
         val c = Robolectric.buildActivity(CrashActivity::class.java).setup()
         assertNotNull(c.get().findViewById<View>(android.R.id.content))

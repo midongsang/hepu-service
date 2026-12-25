@@ -18,11 +18,11 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RenderScreenshotTest {
 
-    private fun render(name: String, cls: Class<out android.app.Activity>) {
+    private fun render(name: String, cls: Class<out android.app.Activity>, height: Int = 2340) {
         val c = Robolectric.buildActivity(cls).setup()
         val root = c.get().findViewById<View>(android.R.id.content)
         val w = 1080
-        val h = 2340
+        val h = height
         root.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
@@ -35,7 +35,8 @@ class RenderScreenshotTest {
     }
 
     @Test
-    fun renderSettingsCenter() = render("settings-center", SettingsCenterActivity::class.java)
+    // 设置中心页面比一屏长：用加高的画布渲染整页，便于核对全部卡片
+    fun renderSettingsCenter() = render("settings-center", SettingsCenterActivity::class.java, 3600)
 
     @Test
     fun renderLogin() = render("login", LoginActivity::class.java)
