@@ -1,0 +1,13 @@
+{
+  "app_id": "com.hepu.sample.gfx",
+  "name_zh": "赫普示例 · 共享画布",
+  "version": "1.0.0",
+  "abi": "hepu-elf64",
+  "entry": "bin/hello_gfx",
+  "category": "app",
+  "runtime": "native64",
+  "session": "display",
+  "resources": [],
+  "min_memory_mb": 64,
+  "target_arch": ["arm64"]
+}

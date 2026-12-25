@@ -38,7 +38,22 @@ class RunActivity : Activity() {
         appName = intent.getStringExtra(EXTRA_NAME) ?: "应用"
         elfPath = intent.getStringExtra(EXTRA_ELF) ?: ""
         setContentView(buildUi())
-        startRun()
+        // 从 DisplayActivity 跳来时带着已收集的运行结果：直接展示，不重跑
+        val preExit = intent.getIntExtra(EXTRA_RESULT_EXIT, Int.MIN_VALUE)
+        if (preExit != Int.MIN_VALUE) {
+            runButton.isEnabled = true
+            show(
+                RunResult(
+                    ok = false,
+                    exitCode = preExit,
+                    output = intent.getStringExtra(EXTRA_RESULT_OUTPUT) ?: "",
+                    note = intent.getStringExtra(EXTRA_RESULT_NOTE) ?: NativeRunner.describeExit(preExit),
+                    elapsedMs = intent.getLongExtra(EXTRA_RESULT_ELAPSED, 0L)
+                )
+            )
+        } else {
+            startRun()
+        }
     }
 
     override fun onDestroy() {
@@ -189,6 +204,10 @@ class RunActivity : Activity() {
     companion object {
         const val EXTRA_NAME = "name"
         const val EXTRA_ELF = "elf"
+        const val EXTRA_RESULT_EXIT = "result_exit"
+        const val EXTRA_RESULT_OUTPUT = "result_output"
+        const val EXTRA_RESULT_NOTE = "result_note"
+        const val EXTRA_RESULT_ELAPSED = "result_elapsed"
         private val COL_BLUE = 0xFF1A365D.toInt()
         private val COL_TEXT = 0xFF1A1A2E.toInt()
         private val COL_SUB = 0xFF6B7280.toInt()

@@ -39,6 +39,14 @@
             android:exported="false"
             android:label="@string/title_run" />
 
+        <!-- A3 共享画布：session=display 的图形应用全屏显示（竖屏锁定，v1 不做旋转重建） -->
+        <activity
+            android:name=".DisplayActivity"
+            android:exported="false"
+            android:label="@string/title_display"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity
             android:name=".CrashActivity"
             android:exported="false" />

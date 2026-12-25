@@ -141,4 +141,17 @@ class HugParserTest {
         assertFalse(HugParser.isSafeAppId("../bad"))
         assertFalse(HugParser.isSafeAppId("a"))
     }
+
+    @Test
+    fun parsesGfxDisplaySample() {
+        val url = javaClass.classLoader!!.getResource("sample-gfx-arm64.hug") ?: error("sample-gfx-arm64.hug missing")
+        val p = HugParser.parsePackage(File(url.toURI()))
+        assertEquals("com.hepu.sample.gfx", p.appId)
+        assertEquals("1.0.0", p.version)
+        assertEquals("bin/hello_gfx", p.entry)
+        assertEquals("arm64", p.arch)
+        assertEquals("native64", p.runtime)
+        assertEquals("display", p.session)
+        assertTrue("ELF 应 > 10KB", p.elfBytes.size > 10_000)
+    }
 }

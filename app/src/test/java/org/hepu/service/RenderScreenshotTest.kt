@@ -3,6 +3,7 @@ package org.hepu.service
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -58,5 +59,39 @@ class RenderScreenshotTest {
         Thread.sleep(600)
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         draw("run", activity)
+    }
+
+    // M3-A3 共享画布：把 UxSession 前台缓冲经 App 的 copyFrontToBitmap 渲染出来（360x640 画布，模拟程序已 present 一帧）
+    @Test
+    fun renderUxFrame() {
+        val dir = File(System.getProperty("java.io.tmpdir"), "hepu-ux-render-${System.nanoTime()}").apply { mkdirs() }
+        val s = UxSession(dir, "com.hepu.sample.gfx", 360, 640)
+        try {
+            val raf = java.io.RandomAccessFile(s.file, "rw")
+            val b = raf.channel.map(java.nio.channels.FileChannel.MapMode.READ_WRITE, 0, raf.length())
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            val fb = 4096
+            for (y in 0 until 640) for (x in 0 until 360) {
+                val color = when {
+                    y < 256 -> 0xFF1A365D.toInt()
+                    y < 384 -> 0xFF00C9A7.toInt()
+                    else -> 0xFFF5F7FA.toInt()
+                }
+                b.putInt(fb + (y * 360 + x) * 4, color)
+            }
+            // 标题色块 + 十字线（模拟文字与触摸点）
+            for (y in 40 until 70) for (x in 20 until 200) b.putInt(fb + (y * 360 + x) * 4, 0xFFFFFFFF.toInt())
+            for (x in 150..210) for (t in 0 until 3) b.putInt(fb + ((450 + t) * 360 + x) * 4, 0xFFFFB300.toInt())
+            for (y in 420..480) for (t in 0 until 3) b.putInt(fb + (y * 360 + 179 + t) * 4, 0xFFFFB300.toInt())
+            b.putInt(UxSession.O_FRONT * 4, 0)
+            b.putInt(UxSession.O_FRAME_SEQ * 4, 1)
+            raf.close()
+            assertTrue(s.copyFrontToBitmap())
+            val out = File("build/screenshots").apply { mkdirs() }
+            FileOutputStream(File(out, "ux-frame.png")).use { s.bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            s.close()
+            dir.deleteRecursively()
+        }
     }
 }

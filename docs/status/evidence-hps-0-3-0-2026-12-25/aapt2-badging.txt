@@ -1,0 +1,4 @@
+package: name='org.hepu.service' versionCode='9' versionName='0.3.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'26'
+targetSdkVersion:'34'
+application-label:'赫普服务'

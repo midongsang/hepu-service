@@ -122,11 +122,18 @@ class AppListActivity : Activity() {
             .setNegativeButton("关闭", null)
             .setNeutralButton("运行") { _, _ ->
                 val elf = File(a.dir, a.entry)
-                startActivity(
+                // session=display 的包（A3 共享画布）进 DisplayActivity 全屏显示；其余进 RunActivity 看文字输出
+                val intent = if (a.session == "display") {
+                    Intent(this, DisplayActivity::class.java)
+                        .putExtra(DisplayActivity.EXTRA_NAME, a.name)
+                        .putExtra(DisplayActivity.EXTRA_ELF, elf.absolutePath)
+                        .putExtra(DisplayActivity.EXTRA_APP_ID, a.appId)
+                } else {
                     Intent(this, RunActivity::class.java)
                         .putExtra(RunActivity.EXTRA_NAME, a.name)
                         .putExtra(RunActivity.EXTRA_ELF, elf.absolutePath)
-                )
+                }
+                startActivity(intent)
             }
             .setPositiveButton("卸载") { _, _ -> confirmUninstall(a) }
             .show()

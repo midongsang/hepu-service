@@ -41,9 +41,28 @@ object NativeRunner {
     fun buildCommand(context: Context, elf: File, args: List<String> = emptyList()): List<String> =
         listOf(runnerFor(context).absolutePath, elf.absolutePath) + args
 
-    fun run(context: Context, elf: File, args: List<String> = emptyList(), timeoutMs: Long = 15_000L): RunResult {
+    /** 一个已启动的运行层子进程（A3 图形会话用：App 需要边跑边轮询共享画布）。 */
+    class RunningProcess(
+        private val proc: Process,
+        private val sb: StringBuffer,
+        private val reader: Thread,
+        val startedAt: Long
+    ) {
+        val isAlive: Boolean get() = try { proc.isAlive } catch (_: Exception) { false }
+        fun exitCodeOrNull(): Int? = try { if (proc.isAlive) null else proc.exitValue() } catch (_: Exception) { null }
+        fun output(): String = synchronized(sb) { sb.toString() }
+        fun waitFor(timeoutMs: Long): Boolean = try { proc.waitFor(timeoutMs, TimeUnit.MILLISECONDS) } catch (_: Exception) { false }
+        fun destroy() { try { proc.destroy() } catch (_: Exception) { } }
+        fun joinReader(ms: Long = 500) { try { reader.join(ms) } catch (_: Exception) { } }
+    }
+
+    /** 启动的结果：成功给出 RunningProcess，失败给出可直接展示的 RunResult。 */
+    class Launch(val running: RunningProcess?, val failed: RunResult?)
+
+    /** 启动运行层子进程（不等待结束），可带额外环境变量（A3：HEPU_UX_SHM 等）。 */
+    fun launch(context: Context, elf: File, args: List<String> = emptyList(), env: Map<String, String> = emptyMap()): Launch {
         val t0 = System.currentTimeMillis()
-        fun fail(code: Int, msg: String) = RunResult(false, code, "", msg, System.currentTimeMillis() - t0)
+        fun fail(code: Int, msg: String) = Launch(null, RunResult(false, code, "", msg, System.currentTimeMillis() - t0))
 
         if (!isArm64Device()) {
             return fail(EXIT_NOT_ARM64, "本机不是 arm64 设备（${Build.SUPPORTED_ABIS?.joinToString() ?: "?"}），无法运行 arm64 原生程序")
@@ -55,7 +74,9 @@ object NativeRunner {
         }
         val cmd = buildCommand(context, elf, args)
         val proc = try {
-            ProcessBuilder(cmd).redirectErrorStream(true).start()
+            val pb = ProcessBuilder(cmd).redirectErrorStream(true)
+            pb.environment().putAll(env)
+            pb.start()
         } catch (e: Exception) {
             return fail(EXIT_RUNNER_MISSING, "无法启动运行层：${e.message ?: e.javaClass.simpleName}\n命令：${cmd.joinToString(" ")}")
         }
@@ -73,24 +94,38 @@ object NativeRunner {
             } catch (_: Exception) {
             }
         }.apply { isDaemon = true; start() }
+        return Launch(RunningProcess(proc, sb, reader, t0), null)
+    }
 
-        val finished = proc.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
+    fun run(context: Context, elf: File, args: List<String> = emptyList(), timeoutMs: Long = 15_000L): RunResult {
+        val t0 = System.currentTimeMillis()
+        fun fail(code: Int, msg: String) = RunResult(false, code, "", msg, System.currentTimeMillis() - t0)
+        val launch = launch(context, elf, args)
+        launch.failed?.let { return it }
+        val rp = launch.running!!
+        val finished = rp.waitFor(timeoutMs)
         if (!finished) {
-            proc.destroy()
-            reader.join(300)
-            val partial = synchronized(sb) { sb.toString() }
+            rp.destroy()
+            rp.joinReader(300)
+            val partial = rp.output()
             return RunResult(false, EXIT_TIMEOUT, partial, "运行超时（> ${timeoutMs / 1000} 秒），已终止", System.currentTimeMillis() - t0)
         }
-        reader.join(1000)
-        val exit = proc.exitValue()
-        val out = synchronized(sb) { sb.toString() }
-        val note = when (exit) {
-            0 -> ""
-            RUNNER_EXIT_READ_FAIL -> "运行层读不到或读坏了程序文件（exit=125）"
-            RUNNER_EXIT_EXEC_FAIL -> "运行层所有启动方式都被系统拒绝（exit=126）；下面有逐项诊断（exec 三种方式的 errno、execmem 探测），请把这段诊断发给开发者"
-            in 129..192 -> "程序被信号 ${exit - 128} 终止（退出码 $exit）；若上面有 hepu-runner[inproc] 的 signal/pc 诊断，请发给开发者"
-            else -> "程序以退出码 $exit 结束"
-        }
-        return RunResult(exit == 0, exit, out, note, System.currentTimeMillis() - t0)
+        rp.joinReader(1000)
+        val exit = rp.exitCodeOrNull() ?: -1
+        val out = rp.output()
+        return RunResult(exit == 0, exit, out, describeExit(exit), System.currentTimeMillis() - t0)
+    }
+
+    /** 退出码 → 中文说明（RunActivity 与 DisplayActivity 共用）。 */
+    fun describeExit(exit: Int): String = when (exit) {
+        0 -> ""
+        EXIT_NOT_ARM64 -> "本机不是 arm64 设备，无法运行 arm64 原生程序"
+        EXIT_ELF_MISSING -> "程序文件不存在"
+        EXIT_RUNNER_MISSING -> "运行层加载器不可用"
+        EXIT_TIMEOUT -> "运行超时，已终止"
+        RUNNER_EXIT_READ_FAIL -> "运行层读不到或读坏了程序文件（exit=125）"
+        RUNNER_EXIT_EXEC_FAIL -> "运行层所有启动方式都被系统拒绝（exit=126）；下面有逐项诊断（exec 三种方式的 errno、execmem 探测），请把这段诊断发给开发者"
+        in 129..192 -> "程序被信号 ${exit - 128} 终止（退出码 $exit）；若上面有 hepu-runner[inproc] 的 signal/pc 诊断，请发给开发者"
+        else -> "程序以退出码 $exit 结束"
     }
 }

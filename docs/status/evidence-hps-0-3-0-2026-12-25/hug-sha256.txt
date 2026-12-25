@@ -1,0 +1,2 @@
+5fd8e9b0fd987bca87f2162e5959da200740ff766987a3d676bb53e7b8c35d4b  samples/sample-gfx-arm64.hug
+b0533ae95e7f03a47c71d036601b688c598a0bf0813911571df5da06de6871af  samples/sample-hello-arm64.hug
