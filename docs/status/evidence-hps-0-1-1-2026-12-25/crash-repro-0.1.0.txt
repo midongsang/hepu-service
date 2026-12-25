@@ -1,0 +1,13 @@
+0.1.0 启动闪退复现（Robolectric @Config(sdk=[26])，SettingsCenterActivity.setup()）
+android.content.res.Resources$NotFoundException: Resource ID #0x101030e
+    at android.content.res.ResourcesImpl.getValueForDensity(ResourcesImpl.java:204)
+    at android.content.res.Resources.getDrawableForDensity(Resources.java:875)
+    at android.content.res.Resources.getDrawable(Resources.java:818)
+    at android.content.Context.getDrawable(Context.java:605)
+    at android.view.View.setBackgroundResource(View.java:20303)
+    at org.hepu.service.SettingsCenterActivity.addRow(SettingsCenterActivity.kt:152)
+    at org.hepu.service.SettingsCenterActivity.buildUi(SettingsCenterActivity.kt:103)
+    at org.hepu.service.SettingsCenterActivity.onCreate(SettingsCenterActivity.kt:41)
+根因：android.R.attr.selectableItemBackground（attr id 0x101030e）被直接传给 setBackgroundResource，
+它要的是 drawable 资源 id，attr id 在 Resources.getDrawable 里找不到 → 抛异常，SettingsCenterActivity 一启动就崩。
+修复（0.1.1）：先用 theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true) 解析出 tv.resourceId 再 setBackgroundResource。

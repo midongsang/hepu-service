@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
+        android:name=".HepuApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_hepu"
         android:roundIcon="@drawable/ic_hepu"
@@ -32,6 +33,10 @@
             android:name=".LoginActivity"
             android:exported="false"
             android:label="@string/title_account" />
+
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false" />
 
         <!-- 赫普账号：Android 设置 → 账号 里的入口 -->
         <service

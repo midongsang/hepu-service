@@ -8,6 +8,7 @@ owner: status
 
 # HPS 0.1：赫普服务（Android 版）
 
+> ⚠️ 0.1.0 真机启动闪退，已由 0.1.1 修复，见 [HPS 0.1.1](HPS_0_1_1_FIX_CRASH_2026-12-25.md)；交付请用 `dist/hepu-service-0.1.1.apk`。
 > 对应规划：[ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md](../planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md)（已确认：① 接受「账号类型」作为设置入口；② arm64 先用现成交叉编译器验证、TCC arm64 后补；③ 先做服务）。
 > 平台口径：**Android 8.0（API 26）及以上可安装**（`minSdk 26`），`targetSdk 34`。
 

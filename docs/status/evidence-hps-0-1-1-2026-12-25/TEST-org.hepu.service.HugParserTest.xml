@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.HugParserTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:54:21" hostname="vefaas-8rnz44j2-tc8zcot1d9-dcn1ou02foo5univgbu0-sandbox" time="0.064">
+  <properties/>
+  <testcase name="rejectsTruncatedPackage" classname="org.hepu.service.HugParserTest" time="0.018"/>
+  <testcase name="pathSafety" classname="org.hepu.service.HugParserTest" time="0.0"/>
+  <testcase name="parsesValidHug2Sample" classname="org.hepu.service.HugParserTest" time="0.038"/>
+  <testcase name="rejectsCorruptedManifestCrc" classname="org.hepu.service.HugParserTest" time="0.003"/>
+  <testcase name="rejectsNonHug2Bytes" classname="org.hepu.service.HugParserTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

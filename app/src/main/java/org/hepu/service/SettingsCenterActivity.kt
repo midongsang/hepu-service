@@ -127,6 +127,12 @@ class SettingsCenterActivity : Activity() {
         return ScrollView(this).apply { addView(root) }
     }
 
+    /** android.R.attr.selectableItemBackground 是 attr id，不能直接传给 setBackgroundResource（会抛 Resources$NotFoundException，0.1.0 启动闪退的根因）；先用主题解析成 drawable 资源 id。 */
+    private fun resolveSelectableBackground(): Int {
+        val tv = android.util.TypedValue()
+        return if (theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) tv.resourceId else 0
+    }
+
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setBackgroundResource(R.drawable.card_bg)
@@ -149,7 +155,8 @@ class SettingsCenterActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(4), dp(12), dp(4), dp(12))
             isClickable = true
-            setBackgroundResource(android.R.attr.selectableItemBackground)
+            val bgId = resolveSelectableBackground()
+            if (bgId != 0) setBackgroundResource(bgId)
             setOnClickListener { onClick() }
         }
         val t = TextView(this).apply {

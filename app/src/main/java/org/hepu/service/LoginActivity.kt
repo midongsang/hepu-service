@@ -50,6 +50,9 @@ class LoginActivity : Activity() {
 
         val btn = Button(this).apply {
             text = "创建并登录"
+            textSize = 16f
+            setTextColor(android.graphics.Color.WHITE)
+            setBackgroundResource(R.drawable.btn_primary_bg)
             setOnClickListener { addLocalAccount(input.text.toString().trim().ifEmpty { "本机用户" }) }
         }
         root.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, v(52)).apply {
@@ -72,28 +75,29 @@ class LoginActivity : Activity() {
         val am = AccountManager.get(this)
         val type = getString(R.string.account_type)
         val account = Account(displayName, type)
+        var err: String? = null
         val ok = try {
             am.addAccountExplicitly(account, null, Bundle().apply {
                 putString("display_name", displayName)
                 putString("mode", "local")
             })
         } catch (e: Exception) {
+            err = e.message ?: e.javaClass.simpleName
             false
         }
+        val existing = am.getAccountsByType(type).any { it.name == displayName }
         if (ok) {
             Toast.makeText(this, "已创建赫普账号：$displayName", Toast.LENGTH_SHORT).show()
-            val data = android.content.Intent().apply {
-                putExtra(AccountManager.KEY_ACCOUNT_NAME, displayName)
-                putExtra(AccountManager.KEY_ACCOUNT_TYPE, type)
-            }
-            setResult(RESULT_OK, data)
+        } else if (existing) {
+            Toast.makeText(this, "账号「$displayName」已存在", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "该账号已存在", Toast.LENGTH_SHORT).show()
-            setResult(RESULT_OK, android.content.Intent().apply {
-                putExtra(AccountManager.KEY_ACCOUNT_NAME, displayName)
-                putExtra(AccountManager.KEY_ACCOUNT_TYPE, type)
-            })
+            Toast.makeText(this, "创建失败：${err ?: "系统拒绝添加账号"}", Toast.LENGTH_LONG).show()
+            return
         }
+        setResult(RESULT_OK, android.content.Intent().apply {
+            putExtra(AccountManager.KEY_ACCOUNT_NAME, displayName)
+            putExtra(AccountManager.KEY_ACCOUNT_TYPE, type)
+        })
         finish()
     }
 }
