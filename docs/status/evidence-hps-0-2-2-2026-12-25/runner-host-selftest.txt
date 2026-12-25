@@ -1,0 +1,31 @@
+== 0.2.2：加载器与程序镜像装载区间错开 ==
+-- 加载器 libhpe_runner.so --
+Entry point 0x600120d0
+  LOAD           0x000000 0x0000000060000000 0x0000000060000000 0x0020c8 0x0020c8 R   0x10000
+  LOAD           0x0020d0 0x00000000600120d0 0x00000000600120d0 0x00d47c 0x00d47c R E 0x10000
+  LOAD           0x00f550 0x000000006002f550 0x000000006002f550 0x000040 0x000ab0 RW  0x10000
+  LOAD           0x00f590 0x000000006003f590 0x000000006003f590 0x0000f4 0x010738 RW  0x10000
+-- HUG 程序 hello（zig 默认基址）--
+Entry point 0x10111a0
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x001198 0x001198 R   0x10000
+  LOAD           0x0011a0 0x00000000010111a0 0x00000000010111a0 0x0045e8 0x0045e8 R E 0x10000
+  LOAD           0x005788 0x0000000001025788 0x0000000001025788 0x000040 0x000878 RW  0x10000
+  LOAD           0x0057c8 0x00000000010357c8 0x00000000010357c8 0x0000f4 0x000748 RW  0x10000
+
+== 宿主 x86_64 自测（同一份 hepu_runner.c 用 gcc / zig 编）==
+-- [A] 进程内装载（fork 子进程）运行 musl 静态 hello --
+HOST-EXEC-OK argc=3 hi
+exit=7
+-- [B] malloc/getenv/stderr/退出码 42 --
+MALLOC-OK len=99999 argc=1 env=env-works
+to-stderr
+exit=42
+-- [C] 复现 0.2.1 的故障：把加载器也链接到 0x1000000（与程序同区间）→ 必须报冲突而不是覆盖 --
+hepu-runner[inproc]: target range 0x1000000-0x1008000 conflicts with an existing mapping:
+  01000000-01002000 r--p 00000000 00:35 4156259506125035099                /home/user/Doubao/chats/38461915727321090/hepu-service/build/native/host-runner-clash
+  (loader image base too close to program vaddr; refuse to overwrite)
+exit=126
+-- [D] 崩溃处理器：进程内装载一个会空指针解引用的程序 --
+before crash
+hepu-runner[inproc]: signal 11 addr=0x1 pc=0x1001425 sp=0x7f4aeabd4588 pc_in_image=+0x1425
+exit=139

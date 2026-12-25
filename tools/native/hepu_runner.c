@@ -12,6 +12,13 @@
  *   需要内核放行匿名 PROT_EXEC 映射（SELinux execmem）；先用 probe 探测并在失败时打印 errno。
  *
  * 用法：hepu-runner <elf-path> [args...]
+ * 真机 0.2.1 结果（华为 EMUI）：execmem 探测通过、映射成功，但跳转后 SIGSEGV（退出码 139）。
+ * 根因：加载器自身也是同一种静态链接产物，装载基址同样是 0x1000000，与 HUG 程序的装载区间完全重叠，
+ *        MAP_FIXED 把加载器自己的代码/数据覆盖掉了。修正：
+ *       - 加载器用 -Wl,-Ttext-segment=0x60000000 链接（见 build-native.sh），与程序镜像错开；
+ *       - 装载前读 /proc/self/maps 检查目标区间是否与已有映射冲突，冲突时明确报错退出 126 而不是覆盖；
+ *       - 进程内尝试放到 fork 出的子进程里做；子进程装 SIGSEGV/SIGBUS/SIGILL/SIGTRAP 崩溃处理器
+ *         （独立信号栈），打印信号/故障地址/pc/sp 后 _exit(128+sig)，父进程据此汇报。
  * 环境变量：HEPU_RUNNER_FORCE_INPROC=1 跳过 exec 路径直接走进程内装载（宿主自测用）
  * 退出码：程序自身退出码；加载器自身失败 125（读文件）/126（所有方式都被拒）；126 时 stderr 有逐项诊断。
  */
@@ -25,8 +32,11 @@
 #include <string.h>
 #include <sys/auxv.h>
 #include <sys/mman.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
+#include <sys/wait.h>
+#include <ucontext.h>
 #include <unistd.h>
 
 #ifndef AT_EMPTY_PATH
@@ -79,6 +89,109 @@ static void hepu_jump(uintptr_t sp, uintptr_t entry)
 }
 
 static size_t page_up(size_t x, size_t ps) { return (x + ps - 1) & ~(ps - 1); }
+
+static uintptr_t g_img_lo = 0, g_img_hi = 0;
+
+/* ---- 崩溃处理器（独立信号栈）：只用 write/_exit，不调 snprintf 等（异步信号安全） ---- */
+static size_t h_puts(char *b, size_t n, size_t off, const char *t)
+{
+    while (*t && off + 1 < n) b[off++] = *t++;
+    return off;
+}
+static size_t h_puthex(char *b, size_t n, size_t off, unsigned long v)
+{
+    char tmp[20];
+    int k = 0;
+    if (v == 0) tmp[k++] = '0';
+    while (v) { tmp[k++] = "0123456789abcdef"[v & 15]; v >>= 4; }
+    off = h_puts(b, n, off, "0x");
+    while (k > 0 && off + 1 < n) b[off++] = tmp[--k];
+    return off;
+}
+static size_t h_putdec(char *b, size_t n, size_t off, long v)
+{
+    char tmp[24];
+    int k = 0;
+    unsigned long u;
+    if (v < 0) { off = h_puts(b, n, off, "-"); u = (unsigned long)(-v); } else u = (unsigned long)v;
+    if (u == 0) tmp[k++] = '0';
+    while (u) { tmp[k++] = (char)('0' + (u % 10)); u /= 10; }
+    while (k > 0 && off + 1 < n) b[off++] = tmp[--k];
+    return off;
+}
+static void hepu_crash_handler(int sig, siginfo_t *si, void *uctx)
+{
+    ucontext_t *uc = (ucontext_t *)uctx;
+    unsigned long pc = 0, sp = 0;
+#if defined(__aarch64__)
+    pc = (unsigned long)uc->uc_mcontext.pc;
+    sp = (unsigned long)uc->uc_mcontext.sp;
+#elif defined(__x86_64__)
+    pc = (unsigned long)uc->uc_mcontext.gregs[REG_RIP];
+    sp = (unsigned long)uc->uc_mcontext.gregs[REG_RSP];
+#endif
+    char buf[256];
+    size_t n = 0, cap = sizeof(buf) - 1;
+    n = h_puts(buf, cap, n, "hepu-runner[inproc]: signal ");
+    n = h_putdec(buf, cap, n, sig);
+    n = h_puts(buf, cap, n, " addr=");
+    n = h_puthex(buf, cap, n, (unsigned long)(uintptr_t)si->si_addr);
+    n = h_puts(buf, cap, n, " pc=");
+    n = h_puthex(buf, cap, n, pc);
+    n = h_puts(buf, cap, n, " sp=");
+    n = h_puthex(buf, cap, n, sp);
+    if (pc >= (unsigned long)g_img_lo && pc < (unsigned long)g_img_hi) {
+        n = h_puts(buf, cap, n, " pc_in_image=+");
+        n = h_puthex(buf, cap, n, pc - (unsigned long)g_img_lo);
+    } else {
+        n = h_puts(buf, cap, n, " pc_outside_image");
+    }
+    n = h_puts(buf, cap, n, "\n");
+    buf[n] = 0;
+    { ssize_t w = write(2, buf, n); (void)w; }
+    _exit(128 + sig);
+}
+
+static void install_crash_handler(void)
+{
+    static char altstack[64 * 1024];
+    stack_t ss;
+    memset(&ss, 0, sizeof(ss));
+    ss.ss_sp = altstack;
+    ss.ss_size = sizeof(altstack);
+    sigaltstack(&ss, NULL);
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_sigaction = hepu_crash_handler;
+    sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGSEGV, &sa, NULL);
+    sigaction(SIGBUS, &sa, NULL);
+    sigaction(SIGILL, &sa, NULL);
+    sigaction(SIGTRAP, &sa, NULL);
+}
+
+/* 读 /proc/self/maps 检查 [lo,hi) 是否与已有映射冲突（冲突时给出那行映射） */
+static int range_conflicts(uintptr_t lo, uintptr_t hi, char *msg, size_t msglen)
+{
+    FILE *f = fopen("/proc/self/maps", "r");
+    if (!f) return 0;
+    char line[320];
+    int conflict = 0;
+    while (fgets(line, sizeof(line), f)) {
+        unsigned long a = 0, b = 0;
+        if (sscanf(line, "%lx-%lx", &a, &b) != 2) continue;
+        if ((uintptr_t)a < hi && lo < (uintptr_t)b) {
+            size_t l = strlen(line);
+            while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = 0;
+            snprintf(msg, msglen, "%s", line);
+            conflict = 1;
+            break;
+        }
+    }
+    fclose(f);
+    return conflict;
+}
 
 /* 探测内核/SELinux 是否允许匿名可执行映射（execmem）；返回 0 表示允许，否则返回 -1 并写出 errno */
 static int execmem_probe(int *out_errno)
@@ -141,6 +254,16 @@ static int load_inproc(const char *path, const unsigned char *buf, size_t len, i
         fprintf(stderr, "hepu-runner[inproc]: no PT_LOAD segments\n");
         return 126;
     }
+    char clash[330];
+    if (range_conflicts(lo, hi, clash, sizeof(clash))) {
+        fprintf(stderr, "hepu-runner[inproc]: target range 0x%llx-0x%llx conflicts with an existing mapping:\n  %s\n"
+                        "  (loader image base too close to program vaddr; refuse to overwrite)\n",
+                (unsigned long long)lo, (unsigned long long)hi, clash);
+        return 126;
+    }
+    g_img_lo = lo;
+    g_img_hi = hi;
+    install_crash_handler();
     void *base = mmap((void *)lo, hi - lo, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
     if (base == MAP_FAILED) {
         fprintf(stderr, "hepu-runner[inproc]: mmap 0x%llx+0x%llx failed: %s (errno=%d)\n",
@@ -350,6 +473,24 @@ int main(int argc, char **argv)
                 strerror(saved_path_errno), saved_path_errno);
     }
 
-    /* 4) 进程内装载：把静态 ELF 映射进本进程并跳转执行（原生执行，非模拟） */
-    return load_inproc(elf, buf, len, argc - 1, nargv);
+    /* 4) 进程内装载：fork 出子进程做（映射 + 跳转执行，原生执行、非模拟）；父进程等结果并汇报 */
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid < 0) {
+        fprintf(stderr, "hepu-runner: fork failed: %s (errno=%d)\n", strerror(errno), errno);
+        return load_inproc(elf, buf, len, argc - 1, nargv);
+    }
+    if (pid == 0) {
+        return load_inproc(elf, buf, len, argc - 1, nargv);
+    }
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+    }
+    if (WIFEXITED(status)) return WEXITSTATUS(status);
+    if (WIFSIGNALED(status)) {
+        int sig = WTERMSIG(status);
+        fprintf(stderr, "hepu-runner[inproc]: child process died with signal %d (%s)\n", sig, strsignal(sig));
+        return 128 + sig;
+    }
+    return 126;
 }

@@ -14,8 +14,8 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.2.1.apk`（0.2.1，v2 签名；真机 0.2.0 三种 exec 全被拒，运行层加「进程内 ELF 装载」回退，**请装 0.2.1**）
-- 0.2.1 状态与证据：`docs/status/HPS_0_2_1_INPROC_LOADER_2026-12-25.md`、`docs/status/evidence-hps-0-2-1-2026-12-25/`
+- 交付物：`dist/hepu-service-0.2.2.apk`（0.2.2，v2 签名；修掉进程内装载的基址重叠——加载器改链 0x60000000、加冲突检查与崩溃诊断，**请装 0.2.2**）
+- 0.2.2 状态与证据：`docs/status/HPS_0_2_2_INPROC_BASE_CONFLICT_2026-12-25.md`、`docs/status/evidence-hps-0-2-2-2026-12-25/`
 - 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`
 - 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）
 - 0.1.0 已知问题：启动即崩（attr id 当 drawable 用），见 `docs/status/HPS_0_1_1_FIX_CRASH_2026-12-25.md`

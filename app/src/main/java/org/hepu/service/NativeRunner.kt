@@ -88,6 +88,7 @@ object NativeRunner {
             0 -> ""
             RUNNER_EXIT_READ_FAIL -> "运行层读不到或读坏了程序文件（exit=125）"
             RUNNER_EXIT_EXEC_FAIL -> "运行层所有启动方式都被系统拒绝（exit=126）；下面有逐项诊断（exec 三种方式的 errno、execmem 探测），请把这段诊断发给开发者"
+            in 129..192 -> "程序被信号 ${exit - 128} 终止（退出码 $exit）；若上面有 hepu-runner[inproc] 的 signal/pc 诊断，请发给开发者"
             else -> "程序以退出码 $exit 结束"
         }
         return RunResult(exit == 0, exit, out, note, System.currentTimeMillis() - t0)
