@@ -35,6 +35,11 @@
             android:label="@string/title_account" />
 
         <activity
+            android:name=".RunActivity"
+            android:exported="false"
+            android:label="@string/title_run" />
+
+        <activity
             android:name=".CrashActivity"
             android:exported="false" />
 

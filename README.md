@@ -14,10 +14,11 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.1.4.apk`（0.1.4，v2 签名；新增通知栏快捷开关 + 设置中心「系统里的位置」说明，**请装 0.1.4**）
+- 交付物：`dist/hepu-service-0.2.0.apk`（0.2.0，v2 签名；M3-A1 arm64 原生运行层：可运行 arm64 示例包并在运行页看到输出，**请装 0.2.0**）
+- 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`
 - 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）
 - 0.1.0 已知问题：启动即崩（attr id 当 drawable 用），见 `docs/status/HPS_0_1_1_FIX_CRASH_2026-12-25.md`
-- 示例安装包：`samples/sample-hello.hug`（HUG2，`com.hepu.sample` 1.0.0）
+- 示例安装包：`samples/sample-hello.hug`（x86_64，HUG2，`com.hepu.sample` 1.0.0，手机上只能装不能跑）；`samples/sample-hello-arm64.hug`（arm64，`com.hepu.sample.arm64` 1.0.0，**0.2.0 起可在 arm64 手机上「运行」**）
 
 ## 目录
 
@@ -31,14 +32,21 @@ app/src/main/java/org/hepu/service/
   HugParser.kt                HUG2 解析与校验（与 tools/hug/hug.c 对齐）
   HugInstaller.kt             安装事务：staging→fsync→原子替换→registry.tsv；卸载保留 cfg
   HepuApp.kt / CrashActivity.kt  全局闪退兜底：写 crash_last.txt + 弹堆栈页（可复制）
-app/src/test/java/org/hepu/service/HugParserTest.kt     JVM 单测（HUG2 解析 5 项）
-app/src/test/java/org/hepu/service/RenderScreenshotTest.kt  Robolectric 原生图形渲染截图（3 项）
-app/src/test/java/org/hepu/service/ActivitySmokeTest.kt  Robolectric 启动冒烟（8 项，sdk=26）
+  NativeRunner.kt              arm64 原运行层宿主封装：命令 libhpe_runner.so <elf>、收输出/退出码/超时
+  RunActivity.kt               运行结果页（运行成功/失败原因 + 程序输出）
+app/src/main/jniLibs/arm64-v8a/libhpe_runner.so   arm64 运行层加载器（静态 ELF，由 tools/native/build-native.sh 生成）
+tools/native/                hello_arm64.c、hepu_runner.c、manifest-hello-arm64.json、build-native.sh（zig 交叉编译）
+tools/hug/hug.c              HUG 打包工具（复制自 hepu-os，本地改动：接受 AArch64 ELF）
+app/src/test/java/org/hepu/service/HugParserTest.kt     JVM 单测（HUG2 解析 8 项，含 arm64 样本/未知架构/声明不一致）
+app/src/test/java/org/hepu/service/RenderScreenshotTest.kt  Robolectric 原生图形渲染截图（4 项）
+app/src/test/java/org/hepu/service/ActivitySmokeTest.kt  Robolectric 启动冒烟（10 项，sdk=26）
 ```
 
 ## 构建
 
-宿主机需 JDK 17、Android SDK（platform android-34、build-tools 34.0.0）、Gradle 8.7：
+原生产物（`samples/sample-hello-arm64.hug` 与 `app/src/main/jniLibs/arm64-v8a/libhpe_runner.so`）已提交；要重新生成：`bash tools/native/build-native.sh`（需宿主机 gcc + zig，`ZIG=` 可指定 zig 路径）。
+
+APK 宿主机需 JDK 17、Android SDK（platform android-34、build-tools 34.0.0）、Gradle 8.7：
 
 ```bash
 ANDROID_HOME=<sdk> gradle --no-daemon :app:testReleaseUnitTest :app:assembleRelease
@@ -49,4 +57,4 @@ ANDROID_HOME=<sdk> gradle --no-daemon :app:testReleaseUnitTest :app:assembleRele
 
 ## 当前不做（见状态文档 §3）
 
-运行层（arm64，v0.2/M3）、在线应用源、验签、开发者/第三方接入/社区；0.1.0 尚未在真机验证。
+运行层只做到 M3-A1（arm64 CLI 程序经 `libhpe_runner.so` 启动并在运行页回显输出）；图形上屏/输入（A3）、hbuild `--target android-arm64`（A2）、在线应用源、验签、开发者/第三方接入/社区未做。0.2.0 及之前的真机验证仍待用户确认。

@@ -101,6 +101,43 @@ class ActivitySmokeTest {
     }
 
     @Test
+    fun runActivityLaunchesAndReportsFailureClearly() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val intent = android.content.Intent(app, RunActivity::class.java)
+            .putExtra(RunActivity.EXTRA_NAME, "赫普示例")
+            .putExtra(RunActivity.EXTRA_ELF, java.io.File(app.filesDir, "apps/none/bin/hello").absolutePath)
+        val c = Robolectric.buildActivity(RunActivity::class.java, intent).setup()
+        // 等后台线程把结果 post 回主线程
+        Thread.sleep(600)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        val root = c.get().findViewById<ViewGroup>(android.R.id.content)
+        assertNotNull(root)
+        // 失败原因必须明确显示：不是本机不是 arm64，就是程序文件缺失（Robolectric 宿主不是真实 arm64 设备）
+        val shown = findTextByPrefix(root, "无法在本机运行") != null ||
+            findTextByPrefix(root, "程序文件缺失") != null ||
+            findTextByPrefix(root, "运行层不可用") != null
+        assertTrue("运行页应给出明确的失败原因", shown)
+    }
+
+    @Test
+    fun nativeRunnerCommandUsesNativeLibraryDir() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val elf = java.io.File(app.filesDir, "apps/x/bin/hello")
+        val cmd = NativeRunner.buildCommand(app, elf, listOf("--flag"))
+        val expectedRunner = java.io.File(app.applicationInfo.nativeLibraryDir, NativeRunner.RUNNER_NAME).absolutePath
+        assertEquals(expectedRunner, cmd[0])
+        assertTrue(cmd[0].endsWith("/libhpe_runner.so"))
+        assertEquals(elf.absolutePath, cmd[1])
+        assertEquals("--flag", cmd[2])
+        val r = NativeRunner.run(app, java.io.File(app.filesDir, "not-there.bin"))
+        assertTrue(!r.ok)
+        assertTrue(
+            "非 arm64 或文件缺失都应给出明确退出码",
+            r.exitCode == NativeRunner.EXIT_NOT_ARM64 || r.exitCode == NativeRunner.EXIT_ELF_MISSING
+        )
+    }
+
+    @Test
     fun crashScreenRenders() {
         val c = Robolectric.buildActivity(CrashActivity::class.java).setup()
         assertNotNull(c.get().findViewById<View>(android.R.id.content))

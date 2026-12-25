@@ -130,7 +130,7 @@ APK 模块（v0 可先单 module，后续拆）：
 - ✅ 第一版范围：**先做服务**（APK 壳 + 设置中心 + 本地账号 + 离线安装 HUG），在线商店放到 M4。
 - ✅ 安卓版本下限：**Android 8.0（API 26）及以上均可安装**（`minSdk 26`，`targetSdk 34`）。
 
-进度：M1 + M2 的 0.1.0 已完成（见 [HPS 0.1 状态](../status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md)），真机首测发现启动闪退，0.1.1 修复并加 Robolectric 冒烟与闪退诊断页（见 [HPS 0.1.1 状态](../status/HPS_0_1_1_FIX_CRASH_2026-12-25.md)）；0.1.2 在设置中心加「赫普OS」卡片与主项目/镜像链接（见 [HPS 0.1.2 状态](../status/HPS_0_1_2_LINK_TO_HEPUOS_2026-12-25.md)）；0.1.3 按赫普 VI 规范（BRAND_GUIDE）重做外观与官方 HEPU 图标（见 [HPS 0.1.3 状态](../status/HPS_0_1_3_BRAND_UI_2026-12-25.md)、[设计落地说明](../DESIGN.md)）；0.1.4 新增通知栏快捷开关（TileService）与设置中心「系统里的位置」说明（见 [HPS 0.1.4 状态](../status/HPS_0_1_4_SYSTEM_ENTRY_2026-12-25.md)）；下一步真机复测，然后 M3 运行层。
+进度：M1 + M2 的 0.1.0 已完成（见 [HPS 0.1 状态](../status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md)），真机首测发现启动闪退，0.1.1 修复并加 Robolectric 冒烟与闪退诊断页（见 [HPS 0.1.1 状态](../status/HPS_0_1_1_FIX_CRASH_2026-12-25.md)）；0.1.2 在设置中心加「赫普OS」卡片与主项目/镜像链接（见 [HPS 0.1.2 状态](../status/HPS_0_1_2_LINK_TO_HEPUOS_2026-12-25.md)）；0.1.3 按赫普 VI 规范（BRAND_GUIDE）重做外观与官方 HEPU 图标（见 [HPS 0.1.3 状态](../status/HPS_0_1_3_BRAND_UI_2026-12-25.md)、[设计落地说明](../DESIGN.md)）；0.1.4 新增通知栏快捷开关（TileService）与设置中心「系统里的位置」说明（见 [HPS 0.1.4 状态](../status/HPS_0_1_4_SYSTEM_ENTRY_2026-12-25.md)）；0.2.0 起进入 M3-A1：zig（aarch64-linux-musl 目标）交叉编出 arm64 静态 hello 与运行层加载器 libhpe_runner.so，新增 arm64 示例包 samples/sample-hello-arm64.hug、NativeRunner 与 RunActivity 运行页（见 [HPS 0.2.0 状态](../status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md)）；下一步真机验证 0.2.0（arm64 exec 是否放行），再 A2/A3。
 
 ### 原始待确认项（已决，留档）
 

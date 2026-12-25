@@ -2,6 +2,7 @@ package org.hepu.service
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.os.Bundle
@@ -16,7 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import java.io.File
 
-/** 已安装应用列表：查看详情、打开（运行层未就绪时明确提示）、卸载（保留配置/存档）。 */
+/** 已安装应用列表：查看详情、运行（交给 arm64 运行层 RunActivity）、卸载（保留配置/存档）。 */
 class AppListActivity : Activity() {
 
     private lateinit var container: LinearLayout
@@ -111,15 +112,21 @@ class AppListActivity : Activity() {
     }
 
     private fun showDetail(a: InstalledApp) {
-        val msg = "标识：${a.appId}\n版本：${a.version}\n类别：${a.category}\n运行时：${a.runtime} · 会话：${a.session}\n" +
+        val hostAbi = if (NativeRunner.isArm64Device()) "arm64" else "非 arm64"
+        val msg = "标识：${a.appId}\n版本：${a.version}\n架构：${a.arch.ifEmpty { "未知" }}（本机 $hostAbi）\n类别：${a.category}\n运行时：${a.runtime} · 会话：${a.session}\n" +
             "入口：${a.entry}\n最低内存：${if (a.minMemoryMb > 0) "≥ ${a.minMemoryMb} MB" else "未声明"}\n" +
             "安装目录：${a.dir.absolutePath}"
         AlertDialog.Builder(this)
             .setTitle(a.name)
             .setMessage(msg)
             .setNegativeButton("关闭", null)
-            .setNeutralButton("打开") { _, _ ->
-                Toast.makeText(this, "原生运行层（arm64）将在 v0.2 接入，v0.1 只完成安装/卸载", Toast.LENGTH_LONG).show()
+            .setNeutralButton("运行") { _, _ ->
+                val elf = File(a.dir, a.entry)
+                startActivity(
+                    Intent(this, RunActivity::class.java)
+                        .putExtra(RunActivity.EXTRA_NAME, a.name)
+                        .putExtra(RunActivity.EXTRA_ELF, elf.absolutePath)
+                )
             }
             .setPositiveButton("卸载") { _, _ -> confirmUninstall(a) }
             .show()

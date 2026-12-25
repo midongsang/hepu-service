@@ -120,11 +120,18 @@ object HugParser {
 
         var entry = ""
         var elfBytes = ByteArray(0)
+        var elfArch = ""
         if (elfSize > 0) {
             val e = d.copyOfRange(elfOff.toInt(), (elfOff + elfSize).toInt())
             if (e.size < 64 || e[0] != 0x7f.toByte() || e[1] != 'E'.code.toByte() ||
                 e[2] != 'L'.code.toByte() || e[3] != 'F'.code.toByte() || e[4] != 2.toByte()) {
                 throw HugException("ELF 段不是 64 位 ELF")
+            }
+            // e_machine（偏移 18，小端 u16）：x86_64 = 62，aarch64 = 183（M3 运行层：手机是 arm64）
+            elfArch = when (rd16(e, 18)) {
+                62 -> "x86_64"
+                183 -> "arm64"
+                else -> throw HugException("不支持的 ELF 架构（e_machine=${rd16(e, 18)}），当前支持 x86_64 / arm64")
             }
             entry = mj.optString("entry", "")
             if (!isSafeRelPath(entry)) throw HugException("manifest 缺少或非法 entry")
@@ -176,7 +183,17 @@ object HugParser {
         var arch = ""
         val ta = mj.optJSONArray("target_arch")
         if (ta is JSONArray && ta.length() > 0) arch = ta.optString(0, "")
-        if (arch.isEmpty()) arch = if (abi == "web") "web" else "x86_64"
+        if (abi == "web") {
+            arch = "web"
+        } else if (elfArch.isNotEmpty()) {
+            // 以 ELF 实际架构为准，并核对 manifest 声明，防止把 x86_64/arm64 标错
+            if (arch.isNotEmpty() && arch != "any" && arch != elfArch) {
+                throw HugException("manifest 声明 target_arch=$arch，但 ELF 实际是 $elfArch")
+            }
+            arch = elfArch
+        } else if (arch.isEmpty()) {
+            arch = "x86_64"
+        }
         val minMem = mj.optLong("min_memory_mb", 0L)
         val minAndroid = mj.optInt("min_android", 0)
 

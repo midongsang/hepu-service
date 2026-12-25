@@ -1,0 +1,94 @@
+package org.hepu.service
+
+import android.content.Context
+import android.os.Build
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+/** 一次原生程序运行的结果。output 为 stdout+stderr 合并文本；note 为运行层给出的中文说明（成功时为空）。 */
+class RunResult(
+    val ok: Boolean,
+    val exitCode: Int,
+    val output: String,
+    val note: String,
+    val elapsedMs: Long
+)
+
+/**
+ * arm64 原生运行层（M3-A1）的宿主侧封装。
+ *
+ * 连接方式：APK 带着 `libhpe_runner.so`（aarch64 静态 ELF，见 tools/native/hepu_runner.c）,
+ * 由系统解压到应用的只读 native 库目录（applicationInfo.nativeLibraryDir，需要 extractNativeLibs=true）；
+ * 该目录在 Android 10+ 仍允许普通应用 exec。HUG 包解出的 ELF 位于可写数据目录（不能直接 exec），
+ * 因此统一交给 libhpe_runner.so 读入内存后经 memfd + execveat 启动（详见 hepu_runner.c 注释）。
+ * 这里只负责拼命令行、起子进程、收集输出与退出码、超时终止。
+ */
+object NativeRunner {
+    const val RUNNER_NAME = "libhpe_runner.so"
+    const val EXIT_NOT_ARM64 = -101
+    const val EXIT_ELF_MISSING = -102
+    const val EXIT_RUNNER_MISSING = -103
+    const val EXIT_TIMEOUT = -104
+    const val RUNNER_EXIT_READ_FAIL = 125
+    const val RUNNER_EXIT_EXEC_FAIL = 126
+    private const val MAX_OUTPUT_CHARS = 64 * 1024
+
+    fun isArm64Device(): Boolean = Build.SUPPORTED_ABIS?.any { it == "arm64-v8a" } == true
+
+    fun runnerFor(context: Context): File = File(context.applicationInfo.nativeLibraryDir, RUNNER_NAME)
+
+    fun buildCommand(context: Context, elf: File, args: List<String> = emptyList()): List<String> =
+        listOf(runnerFor(context).absolutePath, elf.absolutePath) + args
+
+    fun run(context: Context, elf: File, args: List<String> = emptyList(), timeoutMs: Long = 15_000L): RunResult {
+        val t0 = System.currentTimeMillis()
+        fun fail(code: Int, msg: String) = RunResult(false, code, "", msg, System.currentTimeMillis() - t0)
+
+        if (!isArm64Device()) {
+            return fail(EXIT_NOT_ARM64, "本机不是 arm64 设备（${Build.SUPPORTED_ABIS?.joinToString() ?: "?"}），无法运行 arm64 原生程序")
+        }
+        if (!elf.isFile) return fail(EXIT_ELF_MISSING, "程序文件不存在：${elf.absolutePath}")
+        val runner = runnerFor(context)
+        if (!runner.isFile) {
+            return fail(EXIT_RUNNER_MISSING, "运行层加载器不存在：${runner.absolutePath}\n（native 库没有解压到磁盘，需 extractNativeLibs=true）")
+        }
+        val cmd = buildCommand(context, elf, args)
+        val proc = try {
+            ProcessBuilder(cmd).redirectErrorStream(true).start()
+        } catch (e: Exception) {
+            return fail(EXIT_RUNNER_MISSING, "无法启动运行层：${e.message ?: e.javaClass.simpleName}\n命令：${cmd.joinToString(" ")}")
+        }
+        val sb = StringBuffer()
+        val reader = Thread {
+            try {
+                proc.inputStream.bufferedReader(Charsets.UTF_8).use { r ->
+                    val buf = CharArray(1024)
+                    while (true) {
+                        val n = r.read(buf)
+                        if (n < 0) break
+                        synchronized(sb) { if (sb.length < MAX_OUTPUT_CHARS) sb.append(buf, 0, n) }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }.apply { isDaemon = true; start() }
+
+        val finished = proc.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
+        if (!finished) {
+            proc.destroy()
+            reader.join(300)
+            val partial = synchronized(sb) { sb.toString() }
+            return RunResult(false, EXIT_TIMEOUT, partial, "运行超时（> ${timeoutMs / 1000} 秒），已终止", System.currentTimeMillis() - t0)
+        }
+        reader.join(1000)
+        val exit = proc.exitValue()
+        val out = synchronized(sb) { sb.toString() }
+        val note = when (exit) {
+            0 -> ""
+            RUNNER_EXIT_READ_FAIL -> "运行层读不到或读坏了程序文件（exit=125）"
+            RUNNER_EXIT_EXEC_FAIL -> "运行层三种启动方式都被系统拒绝（exit=126）；若下面有“all exec strategies failed”，请把这段诊断发给开发者"
+            else -> "程序以退出码 $exit 结束"
+        }
+        return RunResult(exit == 0, exit, out, note, System.currentTimeMillis() - t0)
+    }
+}

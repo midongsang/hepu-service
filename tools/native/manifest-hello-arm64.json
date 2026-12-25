@@ -1,0 +1,13 @@
+{
+  "app_id": "com.hepu.sample.arm64",
+  "name_zh": "赫普示例（arm64）",
+  "version": "1.0.0",
+  "abi": "hepu-elf64",
+  "entry": "bin/hello",
+  "category": "app",
+  "runtime": "native64",
+  "session": "none",
+  "resources": [],
+  "min_memory_mb": 64,
+  "target_arch": ["arm64"]
+}

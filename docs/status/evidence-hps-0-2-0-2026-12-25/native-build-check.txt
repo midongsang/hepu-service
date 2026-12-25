@@ -1,0 +1,14 @@
+== arm64 样本 / 运行层 二进制信息 ==
+build/native/hello/bin/hello:                    ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+app/src/main/jniLibs/arm64-v8a/libhpe_runner.so: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+
+== hug verify ==
+HUG2 VERIFY OK (manifest_crc32=60c89e94, elf=23776, resources=0, signature=unsigned)
+
+== 宿主机 x86_64 版的运行层逻辑自测（同一份 hepu_runner.c，用 gcc 编）==
+HOST-EXEC-OK argc=2 hi
+runner exit=7

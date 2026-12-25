@@ -16,6 +16,7 @@ class InstalledApp(
     val entry: String,
     val icon: String,
     val minMemoryMb: Long,
+    val arch: String,
     val dir: File
 )
 
@@ -80,7 +81,7 @@ class HugInstaller(context: Context) {
 
         val line = listOf(
             pkg.appId, pkg.name, pkg.category, pkg.runtime, pkg.session,
-            pkg.entry, pkg.icon, pkg.minMemoryMb.toString()
+            pkg.entry, pkg.icon, pkg.minMemoryMb.toString(), pkg.arch
         ).joinToString("\t")
         registryUpdate(pkg.appId, line)
         cfgDir.mkdirs()
@@ -112,7 +113,7 @@ class HugInstaller(context: Context) {
                 InstalledApp(
                     p[0], p[1], version, p.getOrElse(2) { "app" }, p.getOrElse(3) { "native64" },
                     p.getOrElse(4) { "none" }, p.getOrElse(5) { "" }, p.getOrElse(6) { "" },
-                    p.getOrElse(7) { "0" }.toLongOrNull() ?: 0L, dir
+                    p.getOrElse(7) { "0" }.toLongOrNull() ?: 0L, p.getOrElse(8) { "" }, dir
                 )
             )
         }

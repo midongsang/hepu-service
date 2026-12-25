@@ -31,6 +31,63 @@ class HugParserTest {
         assertFalse(p.hasSignature)
     }
 
+    private fun sampleArm64(): File {
+        val url = javaClass.classLoader!!.getResource("sample-arm64.hug") ?: error("sample-arm64.hug missing")
+        return File(url.toURI())
+    }
+
+    @Test
+    fun parsesArm64Sample() {
+        val p = HugParser.parsePackage(sampleArm64())
+        assertEquals("com.hepu.sample.arm64", p.appId)
+        assertEquals("赫普示例（arm64）", p.name)
+        assertEquals("bin/hello", p.entry)
+        assertEquals("arm64", p.arch)
+        assertTrue(p.elfBytes.size > 1000)
+        // e_machine（偏移 18，小端）= 183 (EM_AARCH64)
+        assertEquals(183, (p.elfBytes[18].toInt() and 0xff) or ((p.elfBytes[19].toInt() and 0xff) shl 8))
+    }
+
+    @Test
+    fun rejectsUnknownElfMachine() {
+        val bytes = sampleArm64().readBytes()
+        // ELF 段偏移在头部 [16..20)；把 e_machine 改成 40（ARM 32 位），解析器应明确拒绝
+        val elfOff = (bytes[16].toInt() and 0xff) or ((bytes[17].toInt() and 0xff) shl 8) or
+            ((bytes[18].toInt() and 0xff) shl 16) or ((bytes[19].toInt() and 0xff) shl 24)
+        bytes[elfOff + 18] = 40
+        bytes[elfOff + 19] = 0
+        try {
+            HugParser.parseBytes(bytes, bytes.size.toLong())
+            fail("should reject non x86_64/arm64 ELF")
+        } catch (e: HugException) {
+            assertTrue(e.message!!.contains("架构"))
+        }
+    }
+
+    @Test
+    fun rejectsArchMismatchBetweenManifestAndElf() {
+        val bytes = sampleArm64().readBytes()
+        val manifestOff = (bytes[8].toInt() and 0xff) or ((bytes[9].toInt() and 0xff) shl 8) or
+            ((bytes[10].toInt() and 0xff) shl 16) or ((bytes[11].toInt() and 0xff) shl 24)
+        val manifestSize = (bytes[12].toInt() and 0xff) or ((bytes[13].toInt() and 0xff) shl 8) or
+            ((bytes[14].toInt() and 0xff) shl 16) or ((bytes[15].toInt() and 0xff) shl 24)
+        val mf = String(bytes, manifestOff, manifestSize, Charsets.UTF_8)
+        val patched = mf.replace("\"arm64\"", "\"arm32\"")
+        assertTrue(patched != mf)
+        val pb = patched.toByteArray(Charsets.UTF_8)
+        System.arraycopy(pb, 0, bytes, manifestOff, pb.size)
+        // 重新计算 manifest CRC32 写回头部偏移 56
+        val crc = java.util.zip.CRC32()
+        crc.update(bytes, manifestOff, manifestSize)
+        for (i in 0 until 4) bytes[56 + i] = ((crc.value shr (8 * i)) and 0xff).toByte()
+        try {
+            HugParser.parseBytes(bytes, bytes.size.toLong())
+            fail("should reject arch mismatch")
+        } catch (e: HugException) {
+            assertTrue(e.message!!.contains("target_arch=arm32") && e.message!!.contains("arm64"))
+        }
+    }
+
     @Test
     fun rejectsNonHug2Bytes() {
         val f = File.createTempFile("bad", ".hug")
