@@ -1,0 +1,22 @@
+== A4 宿主自测（2026-12-25T12:46:41Z）runner=/home/user/Doubao/chats/38461915727321090/hepu-service/build/native/host/hepu-runner-host ==
+[hello #1] rc=0 first=HELLO-NATIVE-OK
+[hello #2] rc=0 first=HELLO-NATIVE-OK
+[hello #3] rc=0 first=HELLO-NATIVE-OK
+[hello #4] rc=0 first=HELLO-NATIVE-OK
+[hello #5] rc=0 first=HELLO-NATIVE-OK
+[hello #6] rc=0 first=HELLO-NATIVE-OK
+[hello #7] rc=0 first=HELLO-NATIVE-OK
+[hello #8] rc=0 first=HELLO-NATIVE-OK
+[hello #9] rc=0 first=HELLO-NATIVE-OK
+[hello #10] rc=0 first=HELLO-NATIVE-OK
+[crash #1] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7f2c866d46c0 pc_in_image=+0x144a
+[crash #2] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7f55a172a6c0 pc_in_image=+0x144a
+[crash #3] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7ff66327a6c0 pc_in_image=+0x144a
+[crash #4] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7efd0a0e96c0 pc_in_image=+0x144a
+[crash #5] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7f5e7f9d86c0 pc_in_image=+0x144a
+[crash #6] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7f564189d6c0 pc_in_image=+0x144a
+[crash #7] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7ffb905476c0 pc_in_image=+0x144a
+[crash #8] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7fead30376c0 pc_in_image=+0x144a
+[crash #9] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7f1b78ff76c0 pc_in_image=+0x144a
+[crash #10] rc=139 diag=hepu-runner[inproc]: signal 11 addr=0x0 pc=0x100144a sp=0x7fb490f6d6c0 pc_in_image=+0x144a
+SUMMARY: hello 10/10 (exit 0), crash 10/10 (exit 139 + signal 11 diag), overall=OK

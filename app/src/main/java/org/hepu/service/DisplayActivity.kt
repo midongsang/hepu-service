@@ -139,6 +139,7 @@ class DisplayActivity : Activity() {
             Intent(this, RunActivity::class.java)
                 .putExtra(RunActivity.EXTRA_NAME, appName)
                 .putExtra(RunActivity.EXTRA_ELF, elfPath)
+                .putExtra(RunActivity.EXTRA_APP_ID, appId)
                 .putExtra(RunActivity.EXTRA_RESULT_EXIT, r.exitCode)
                 .putExtra(RunActivity.EXTRA_RESULT_OUTPUT, r.output)
                 .putExtra(RunActivity.EXTRA_RESULT_NOTE, r.note)

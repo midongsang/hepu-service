@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.ActivitySmokeTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T12:47:44" hostname="vefaas-g6g4ruzm-cepp119rrl-dcn68fo3cje46gl1r9qg-sandbox" time="11.524">
+  <properties/>
+  <testcase name="nativeRunnerCommandUsesNativeLibraryDir" classname="org.hepu.service.ActivitySmokeTest" time="6.924"/>
+  <testcase name="runActivityLaunchesAndReportsFailureClearly" classname="org.hepu.service.ActivitySmokeTest" time="3.153"/>
+  <testcase name="settingsCenterExplainsSystemLocations" classname="org.hepu.service.ActivitySmokeTest" time="0.645"/>
+  <testcase name="settingsCenterLaunches" classname="org.hepu.service.ActivitySmokeTest" time="0.193"/>
+  <testcase name="quickSettingsTileIsDeclaredAndOpensSettingsCenter" classname="org.hepu.service.ActivitySmokeTest" time="0.051"/>
+  <testcase name="appListLaunches" classname="org.hepu.service.ActivitySmokeTest" time="0.066"/>
+  <testcase name="crashScreenRenders" classname="org.hepu.service.ActivitySmokeTest" time="0.116"/>
+  <testcase name="loginCreatesLocalAccount" classname="org.hepu.service.ActivitySmokeTest" time="0.184"/>
+  <testcase name="settingsCenterLinksToHepuOs" classname="org.hepu.service.ActivitySmokeTest" time="0.104"/>
+  <testcase name="loginLaunches" classname="org.hepu.service.ActivitySmokeTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -34,8 +34,17 @@ cp "$ROOT/tools/native/manifest-gfx-arm64.json" "$OUT/gfx/manifest.json"
 "$OUT/hug" pack "$OUT/gfx" "$ROOT/samples/sample-gfx-arm64.hug"
 "$OUT/hug" verify "$ROOT/samples/sample-gfx-arm64.hug"
 
+echo "[4b/6] arm64 崩溃示例 crash（A4 崩溃捕获）"
+mkdir -p "$OUT/crash/bin"
+"$ZIG" cc -target "$TARGET" -O2 -static -s -o "$OUT/crash/bin/crash" "$ROOT/tools/native/crash_arm64.c"
+cp "$ROOT/tools/native/manifest-crash-arm64.json" "$OUT/crash/manifest.json"
+"$OUT/hug" pack "$OUT/crash" "$ROOT/samples/sample-crash-arm64.hug"
+"$OUT/hug" verify "$ROOT/samples/sample-crash-arm64.hug"
+
 echo "[5/6] 宿主模拟验证（A3：抓帧/触摸/像素校验，不需真机）"
 bash "$ROOT/tools/native/verify-ux-host.sh" "$ROOT/docs/status/evidence-hps-0-3-0-2026-12-25"
+echo "[5b/6] 运行层 10 次稳定性 + 崩溃捕获自测（A4，不需真机）"
+bash "$ROOT/tools/native/stress-runner.sh" "$ROOT/docs/status/evidence-hps-0-4-0-2026-12-25"
 "$OUT/hug" verify "$ROOT/samples/sample-gfx-arm64.hug"
 
 echo "[6/6] arm64 运行层加载器 app/src/main/jniLibs/arm64-v8a/libhpe_runner.so"
@@ -44,4 +53,4 @@ echo "[6/6] arm64 运行层加载器 app/src/main/jniLibs/arm64-v8a/libhpe_runne
 "$ZIG" cc -target "$TARGET" -O2 -static -s -Wl,--image-base=0x60000000 -o "$ROOT/app/src/main/jniLibs/arm64-v8a/libhpe_runner.so" "$ROOT/tools/native/hepu_runner.c"
 
 file "$OUT/hello/bin/hello" "$OUT/gfx/bin/hello_gfx" "$ROOT/app/src/main/jniLibs/arm64-v8a/libhpe_runner.so"
-ls -la "$ROOT/samples/sample-hello-arm64.hug" "$ROOT/samples/sample-gfx-arm64.hug"
+ls -la "$ROOT/samples/sample-hello-arm64.hug" "$ROOT/samples/sample-gfx-arm64.hug" "$ROOT/samples/sample-crash-arm64.hug"

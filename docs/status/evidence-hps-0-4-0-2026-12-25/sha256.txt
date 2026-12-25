@@ -1,0 +1,2 @@
+85865895fc725f673fee0b0bf8658a7e97e0eb3e9ad558b3d629c342cd841a65  dist/hepu-service-0.4.0.apk
+4d407ad26b1a8d26f7fd0ab5f6d07f02ec47e97e76503fc8246fa39e8560b09d  samples/sample-crash-arm64.hug

@@ -132,6 +132,7 @@ class AppListActivity : Activity() {
                     Intent(this, RunActivity::class.java)
                         .putExtra(RunActivity.EXTRA_NAME, a.name)
                         .putExtra(RunActivity.EXTRA_ELF, elf.absolutePath)
+                        .putExtra(RunActivity.EXTRA_APP_ID, a.appId)
                 }
                 startActivity(intent)
             }

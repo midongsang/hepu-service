@@ -1,0 +1,13 @@
+{
+  "app_id": "com.hepu.sample.crash",
+  "name_zh": "赫普示例 · 崩溃日志",
+  "version": "1.0.0",
+  "abi": "hepu-elf64",
+  "entry": "bin/crash",
+  "category": "app",
+  "runtime": "native64",
+  "session": "none",
+  "resources": [],
+  "min_memory_mb": 64,
+  "target_arch": ["arm64"]
+}

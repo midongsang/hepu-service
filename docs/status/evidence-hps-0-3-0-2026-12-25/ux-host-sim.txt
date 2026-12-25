@@ -1,5 +1,5 @@
 ux-host-sim: OK (ok)
-shm: /tmp/hepu-ux-sim-4329.shm size=1847296 (ctrl=4096, fb=921600 x2)
+shm: /tmp/hepu-ux-sim-4089.shm size=1847296 (ctrl=4096, fb=921600 x2)
 canvas: 360x640 stride=1440 format=RGBA8888
 program exit code: 0
 frames present (frame_seq): 75

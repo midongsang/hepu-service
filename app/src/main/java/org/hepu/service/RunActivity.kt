@@ -32,11 +32,14 @@ class RunActivity : Activity() {
 
     private var appName = "应用"
     private var elfPath = ""
+    private var appId = ""
+    private lateinit var logText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         appName = intent.getStringExtra(EXTRA_NAME) ?: "应用"
         elfPath = intent.getStringExtra(EXTRA_ELF) ?: ""
+        appId = intent.getStringExtra(EXTRA_APP_ID) ?: guessAppId(elfPath)
         setContentView(buildUi())
         // 从 DisplayActivity 跳来时带着已收集的运行结果：直接展示，不重跑
         val preExit = intent.getIntExtra(EXTRA_RESULT_EXIT, Int.MIN_VALUE)
@@ -121,6 +124,13 @@ class RunActivity : Activity() {
         }
         btnRow.addView(back, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(8) })
         statusCard.addView(btnRow)
+        logText = TextView(this).apply {
+            text = ""
+            textSize = 11f
+            setTextColor(COL_SUB)
+            setPadding(0, dp(8), 0, 0)
+        }
+        statusCard.addView(logText)
         root.addView(statusCard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = dp(12)
         })
@@ -181,6 +191,9 @@ class RunActivity : Activity() {
     }
 
     private fun show(r: RunResult) {
+        // A4 日志回传：每次运行（含崩溃/失败）都落一份最近日志 files/logs/<appId>.log
+        val logFile = RunLogStore.save(applicationContext, appId.ifEmpty { "app" }, appName, r)
+        logText.text = if (logFile != null) "运行日志已保存：files/logs/${logFile.name}${if (!r.ok) "（失败/崩溃请把这份日志发给开发者）" else ""}" else ""
         if (r.ok) {
             statusText.setTextColor(COL_GREEN_DARK)
             statusText.text = "运行成功 · 退出码 ${r.exitCode} · 耗时 ${r.elapsedMs} ms"
@@ -201,7 +214,14 @@ class RunActivity : Activity() {
         }
     }
 
+    /** 从 ELF 路径猜 appId：files/apps/<appId>/bin/hello → <appId>（没传 EXTRA_APP_ID 时的兜底） */
+    private fun guessAppId(elf: String): String {
+        val p = File(elf).parentFile?.parentFile
+        return p?.name ?: "app"
+    }
+
     companion object {
+        const val EXTRA_APP_ID = "app_id"
         const val EXTRA_NAME = "name"
         const val EXTRA_ELF = "elf"
         const val EXTRA_RESULT_EXIT = "result_exit"
