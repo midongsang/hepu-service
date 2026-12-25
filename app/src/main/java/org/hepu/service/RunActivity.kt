@@ -177,7 +177,7 @@ class RunActivity : Activity() {
                 NativeRunner.EXIT_RUNNER_MISSING -> "运行层不可用"
                 NativeRunner.EXIT_ELF_MISSING -> "程序文件缺失"
                 NativeRunner.EXIT_TIMEOUT -> "运行超时"
-                NativeRunner.RUNNER_EXIT_EXEC_FAIL -> "系统拒绝了运行层的启动请求（exit=126）"
+                NativeRunner.RUNNER_EXIT_EXEC_FAIL -> "系统拒绝了运行层的所有启动方式（exit=126）"
                 NativeRunner.RUNNER_EXIT_READ_FAIL -> "运行层读取程序失败（exit=125）"
                 else -> "程序异常结束 · 退出码 ${r.exitCode} · 耗时 ${r.elapsedMs} ms"
             }

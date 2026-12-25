@@ -14,7 +14,8 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.2.0.apk`（0.2.0，v2 签名；M3-A1 arm64 原生运行层：可运行 arm64 示例包并在运行页看到输出，**请装 0.2.0**）
+- 交付物：`dist/hepu-service-0.2.1.apk`（0.2.1，v2 签名；真机 0.2.0 三种 exec 全被拒，运行层加「进程内 ELF 装载」回退，**请装 0.2.1**）
+- 0.2.1 状态与证据：`docs/status/HPS_0_2_1_INPROC_LOADER_2026-12-25.md`、`docs/status/evidence-hps-0-2-1-2026-12-25/`
 - 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`
 - 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）
 - 0.1.0 已知问题：启动即崩（attr id 当 drawable 用），见 `docs/status/HPS_0_1_1_FIX_CRASH_2026-12-25.md`
@@ -32,7 +33,7 @@ app/src/main/java/org/hepu/service/
   HugParser.kt                HUG2 解析与校验（与 tools/hug/hug.c 对齐）
   HugInstaller.kt             安装事务：staging→fsync→原子替换→registry.tsv；卸载保留 cfg
   HepuApp.kt / CrashActivity.kt  全局闪退兜底：写 crash_last.txt + 弹堆栈页（可复制）
-  NativeRunner.kt              arm64 原运行层宿主封装：命令 libhpe_runner.so <elf>、收输出/退出码/超时
+  NativeRunner.kt              arm64 运行层宿主封装：命令 libhpe_runner.so <elf>、收输出/退出码/超时、翻译 125/126/超时
   RunActivity.kt               运行结果页（运行成功/失败原因 + 程序输出）
 app/src/main/jniLibs/arm64-v8a/libhpe_runner.so   arm64 运行层加载器（静态 ELF，由 tools/native/build-native.sh 生成）
 tools/native/                hello_arm64.c、hepu_runner.c、manifest-hello-arm64.json、build-native.sh（zig 交叉编译）

@@ -20,7 +20,8 @@ class RunResult(
  * 连接方式：APK 带着 `libhpe_runner.so`（aarch64 静态 ELF，见 tools/native/hepu_runner.c）,
  * 由系统解压到应用的只读 native 库目录（applicationInfo.nativeLibraryDir，需要 extractNativeLibs=true）；
  * 该目录在 Android 10+ 仍允许普通应用 exec。HUG 包解出的 ELF 位于可写数据目录（不能直接 exec），
- * 因此统一交给 libhpe_runner.so 读入内存后经 memfd + execveat 启动（详见 hepu_runner.c 注释）。
+ * 因此统一交给 libhpe_runner.so：先试 memfd + execveat / /proc/self/fd / 直接 execve 三种 exec 方式，
+ * 全被拒时回退到「进程内装载」（把静态 ELF 映射进加载器自己的进程并跳转执行，见 hepu_runner.c 注释）。
  * 这里只负责拼命令行、起子进程、收集输出与退出码、超时终止。
  */
 object NativeRunner {
@@ -86,7 +87,7 @@ object NativeRunner {
         val note = when (exit) {
             0 -> ""
             RUNNER_EXIT_READ_FAIL -> "运行层读不到或读坏了程序文件（exit=125）"
-            RUNNER_EXIT_EXEC_FAIL -> "运行层三种启动方式都被系统拒绝（exit=126）；若下面有“all exec strategies failed”，请把这段诊断发给开发者"
+            RUNNER_EXIT_EXEC_FAIL -> "运行层所有启动方式都被系统拒绝（exit=126）；下面有逐项诊断（exec 三种方式的 errno、execmem 探测），请把这段诊断发给开发者"
             else -> "程序以退出码 $exit 结束"
         }
         return RunResult(exit == 0, exit, out, note, System.currentTimeMillis() - t0)

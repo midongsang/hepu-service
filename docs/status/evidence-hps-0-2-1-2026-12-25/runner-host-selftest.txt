@@ -1,0 +1,22 @@
+== arm64 运行层加载器（0.2.1，含进程内装载）==
+app/src/main/jniLibs/arm64-v8a/libhpe_runner.so: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+size=36080 bytes
+
+== 宿主 x86_64 自测：同一份 hepu_runner.c 用 gcc 编译 ==
+-- [A] exec 路径（memfd+execveat，加载器直接 exec 宿主 musl 静态程序）--
+HOST-EXEC-OK argc=3 hi
+exit=7
+-- [B] 进程内装载（HEPU_RUNNER_FORCE_INPROC=1，跳过 exec）--
+HOST-EXEC-OK argc=3 hi
+exit=7
+-- [C] 进程内装载 + malloc(100KB)/getenv/stderr/退出码 42，与直接运行对照 --
+in-proc:
+MALLOC-OK len=99999 argc=1 env=env-works
+to-stderr
+exit=42
+direct :
+MALLOC-OK len=99999 argc=1 env=env-works
+to-stderr
+exit=42
