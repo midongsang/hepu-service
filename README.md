@@ -23,7 +23,7 @@
 - 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`
 - 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）
 - 0.1.0 已知问题：启动即崩（attr id 当 drawable 用），见 `docs/status/HPS_0_1_1_FIX_CRASH_2026-12-25.md`
-- 示例安装包：`samples/sample-hello.hug`（x86_64，HUG2，`com.hepu.sample` 1.0.0，手机上只能装不能跑）；`samples/sample-hello-arm64.hug`（arm64，`com.hepu.sample.arm64` 1.0.0，**0.2.0 起可在 arm64 手机上「运行」**）；`samples/sample-hbuild-android.hug`（hepu-os `hbuild pack --target android-arm64` 交叉构建的 CLI 示例，`com.hepu.helloandroid`，M3-A2 产物，待真机运行确认）；`samples/sample-gfx-arm64.hug`（arm64，`com.hepu.sample.gfx` 1.0.0，`session=display`，**0.3.2 起共享画布全屏显示 + 触摸真机验证成功**；须与 0.3.2 APK 配套）
+- 示例安装包：`samples/sample-hello.hug`（x86_64，HUG2，`com.hepu.sample` 1.0.0，手机上只能装不能跑）；`samples/sample-hello-arm64.hug`（arm64，`com.hepu.sample.arm64` 1.0.0，**0.2.0 起可在 arm64 手机上「运行」**）；`samples/sample-hbuild-android.hug`（hepu-os `hbuild pack --target android-arm64` 交叉构建的 CLI 示例，`com.hepu.helloandroid`，**M3-A2 产物，真机已验证：`HELLO-ANDROID-OK Linux aarch64`、退出码 0、106 ms**）；`samples/sample-gfx-arm64.hug`（arm64，`com.hepu.sample.gfx` 1.0.0，`session=display`，**0.3.2 起共享画布全屏显示 + 触摸真机验证成功**；须与 0.3.2 APK 配套）
 
 ## 目录
 
@@ -62,4 +62,4 @@ ANDROID_HOME=<sdk> gradle --no-daemon :app:testReleaseUnitTest :app:assembleRele
 
 ## 当前不做（见状态文档 §3）
 
-运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 启动并在运行页回显输出，真机已验证）；M3-A3 共享画布/输入：0.3.1 真机上屏+触摸跑通（颜色 R/B 互换），0.3.2 修复像素序并**真机验证成功**（M3-A3 完成）；音频、在线应用源、验签、开发者/第三方接入/社区未做。
+运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 进程内装载运行并回显输出，真机验证）；M3-A2 完成（hepu-os `hbuild --target android-arm64` 交叉构建 → HUG → 真机运行，`HELLO-ANDROID-OK Linux aarch64`）；M3-A3 完成（共享画布/输入：0.3.2 真机验证成功——色条/点阵文字/琥珀十字线正确、FRAME/EVENTS/TOUCH 持续更新）；未做：音频、在线应用源、验签、开发者/第三方接入/社区。
