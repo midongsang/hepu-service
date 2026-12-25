@@ -140,4 +140,15 @@ class UxSessionTest {
         assertEquals(360 to 640, UxSession.canvasSize(360, 640))
         assertEquals(720 to 720, UxSession.canvasSize(0, 0))
     }
+
+    @Test
+    fun createsMissingParentDirectory() {
+        // 0.3.0 真机回归：files/ux 目录不存在时，构造 UxSession 必须自己建目录再建文件（否则 ENOENT）
+        val newDir = File(dir, "files/ux")   // 多级且不存在
+        val s = UxSession(newDir, "com.hepu.sample.gfx", 32, 32)
+        session = s
+        assertTrue("目录应被创建", newDir.isDirectory)
+        assertTrue("共享文件应存在", s.file.isFile)
+        assertEquals(4096L + 2L * 32 * 4 * 32, s.file.length())
+    }
 }

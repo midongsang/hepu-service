@@ -14,7 +14,8 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.3.0.apk`（0.3.0；新增 A3 共享画布/输入，**待真机验证**）；上一版 `dist/hepu-service-0.2.2.apk`（**已在真机（华为 EMUI，内核 5.10.43 aarch64）验证：arm64 示例 HUG 可运行、输出 HELLO-NATIVE-OK、退出码 0**）
+- 交付物：`dist/hepu-service-0.3.1.apk`（0.3.1，修复 0.3.0 共享画布 ENOENT，**待真机复测**）；`dist/hepu-service-0.3.0.apk`（0.3.0，已弃用）；上一版 `dist/hepu-service-0.2.2.apk`（**已在真机（华为 EMUI，内核 5.10.43 aarch64）验证：arm64 示例 HUG 可运行、输出 HELLO-NATIVE-OK、退出码 0**）
+- 0.3.1 状态与证据：`docs/status/HPS_0_3_1_UX_ENOENT_2026-12-25.md`、`docs/status/evidence-hps-0-3-1-2026-12-25/`
 - 0.3.0 状态与证据：`docs/status/HPS_0_3_0_M3_A3_SHARED_CANVAS_2026-12-25.md`、`docs/status/evidence-hps-0-3-0-2026-12-25/`；设计：`docs/planning/A3_GFX_SHARED_CANVAS_DESIGN_2026-12-25.md`
 - 0.2.2 状态与证据：`docs/status/HPS_0_2_2_INPROC_BASE_CONFLICT_2026-12-25.md`、`docs/status/evidence-hps-0-2-2-2026-12-25/`
 - 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`

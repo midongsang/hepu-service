@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.HugParserTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:04:06" hostname="vefaas-huf53m4u-rk3q97fd5t-dcn4qio2foo5unj53td0-sandbox" time="0.094">
+  <properties/>
+  <testcase name="rejectsTruncatedPackage" classname="org.hepu.service.HugParserTest" time="0.033"/>
+  <testcase name="rejectsArchMismatchBetweenManifestAndElf" classname="org.hepu.service.HugParserTest" time="0.029"/>
+  <testcase name="parsesArm64Sample" classname="org.hepu.service.HugParserTest" time="0.004"/>
+  <testcase name="rejectsUnknownElfMachine" classname="org.hepu.service.HugParserTest" time="0.003"/>
+  <testcase name="parsesGfxDisplaySample" classname="org.hepu.service.HugParserTest" time="0.005"/>
+  <testcase name="pathSafety" classname="org.hepu.service.HugParserTest" time="0.0"/>
+  <testcase name="parsesValidHug2Sample" classname="org.hepu.service.HugParserTest" time="0.006"/>
+  <testcase name="rejectsCorruptedManifestCrc" classname="org.hepu.service.HugParserTest" time="0.002"/>
+  <testcase name="rejectsNonHug2Bytes" classname="org.hepu.service.HugParserTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

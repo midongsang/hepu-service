@@ -24,7 +24,9 @@ class UxSession(
     val height: Int
 ) : Closeable {
 
-    val file: File = File(dir, "$appId.shm")
+    // 注意：父目录必须在这里就建好——下面的 raf 属性初始化器在 init 块之前执行，
+    // 0.3.0 真机 ENOENT 的根因就是 mkdirs 写在 init 里、晚于 RandomAccessFile(file, "rw")。
+    val file: File = File(dir, "$appId.shm").also { it.parentFile?.mkdirs() }
     val stride: Int = width * 4
     val fbBytes: Long = stride.toLong() * height.toLong()
     val size: Long = CTRL_SIZE.toLong() + 2L * fbBytes
@@ -40,7 +42,6 @@ class UxSession(
 
     init {
         require(width > 0 && height > 0) { "画布尺寸非法：${width}x${height}" }
-        file.parentFile?.mkdirs()
         raf.setLength(size)
         buf = channel.map(FileChannel.MapMode.READ_WRITE, 0, size)
         buf.order(ByteOrder.LITTLE_ENDIAN)
