@@ -1,0 +1,2 @@
+ac0eef9286d2aa0d79a698161c1d0453eefe9094c77d3004cebbfae10bf3219c  dist/hepu-service-0.3.2.apk
+0e9d030e51fcc14afade23db8bfd771f8d74b82af6698867d92c639caf4059e8  samples/sample-gfx-arm64.hug

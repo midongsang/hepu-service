@@ -2,7 +2,7 @@
  * 赫普服务 · M3-A3 共享画布宿主模拟器 ux_host_sim
  * 不依赖真机：在电脑上创建共享文件（控制页 + 双缓冲），用宿主版加载器跑宿主版 hello_gfx，
  * 按 ctrl.frame_seq 抓「前台缓冲」存成 PPM，并在中途注入触摸事件（DOWN/MOVE/UP），
- * 最后校验像素：首帧左上角应是赫普蓝，触摸后 2 帧十字线中心应是琥珀色。
+ * 最后校验像素（RGBA8888 字 = 0xAABBGGRR）：首帧左上角应是赫普蓝，触摸后 2 帧十字线中心应是琥珀色。
  *
  * 用法：ux_host_sim <runner 可执行文件> <hello_gfx 宿主版 ELF> <输出目录>
  */
@@ -35,7 +35,8 @@ static int write_ppm(const char *path, const uint32_t *fb, uint32_t W, uint32_t 
     fprintf(f, "P6\n%u %u\n255\n", W, H);
     for (size_t i = 0; i < (size_t)W * H; i++) {
         uint32_t p = fb[i];
-        unsigned char rgb[3] = { (unsigned char)((p >> 16) & 0xFF), (unsigned char)((p >> 8) & 0xFF), (unsigned char)(p & 0xFF) };
+        /* 像素字 0xAABBGGRR：R 在最低字节 */
+        unsigned char rgb[3] = { (unsigned char)(p & 0xFF), (unsigned char)((p >> 8) & 0xFF), (unsigned char)((p >> 16) & 0xFF) };
         fwrite(rgb, 1, 3, f);
     }
     fclose(f);
@@ -66,7 +67,7 @@ int main(int argc, char **argv)
     struct hepu_ux_ctrl *c = (struct hepu_ux_ctrl *)base;
     c->magic = HEPU_UX_MAGIC;
     c->version = HEPU_UX_VERSION;
-    c->width = W; c->height = H; c->stride = STRIDE; c->format = HEPU_UX_FORMAT_XRGB8888;
+    c->width = W; c->height = H; c->stride = STRIDE; c->format = HEPU_UX_FORMAT_RGBA8888;
     c->fb_offset[0] = HEPU_UX_CTRL_SIZE;
     c->fb_offset[1] = HEPU_UX_CTRL_SIZE + (uint32_t)FB_BYTES;
     c->front = 0; c->frame_seq = 0; c->quit = 0; c->in_head = 0; c->in_tail = 0;
@@ -182,17 +183,17 @@ int main(int argc, char **argv)
 
     fprintf(rep, "ux-host-sim: %s (%s)\n", ok ? "OK" : "FAIL", why);
     fprintf(rep, "shm: %s size=%zu (ctrl=4096, fb=%zu x2)\n", shm_path, SHM_SIZE, FB_BYTES);
-    fprintf(rep, "canvas: %ux%u stride=%u format=XRGB8888\n", W, H, STRIDE);
+    fprintf(rep, "canvas: %ux%u stride=%u format=RGBA8888\n", W, H, STRIDE);
     fprintf(rep, "program exit code: %d\n", exit_code);
     fprintf(rep, "frames present (frame_seq): %u\n", frames);
     fprintf(rep, "events pushed: %u (TOUCH_DOWN@120,300 t=150ms; TOUCH_MOVE@%d,%d t=300ms; TOUCH_UP t=450ms)\n", ev_seq, TX, TY);
     fprintf(rep, "in_head=%u in_tail=%u (consumed by program: %s)\n", c->in_head, c->in_tail,
             c->in_tail == c->in_head ? "all" : "NOT all");
-    fprintf(rep, "first-frame pixel(5,5) = 0x%08X (expect 0xFF1A365D Hepu Blue)\n", px_first);
-    fprintf(rep, "touch-frame pixel(%d,%d) = 0x%08X (expect 0xFFFFB300 amber crosshair)\n", TX, TY, px_cross);
+    fprintf(rep, "first-frame pixel(5,5) = 0x%08X (ARGB, expect 0xFF1A365D Hepu Blue; framebuffer word = 0xFF5D361A)\n", px_first);
+    fprintf(rep, "touch-frame pixel(%d,%d) = 0x%08X (ARGB, expect 0xFFFFB300 amber crosshair; framebuffer word = 0xFF00B3FF)\n", TX, TY, px_cross);
     fclose(rep);
 
-    printf("UX-HOST-SIM %s: %s | exit=%d frames=%u events=%u consumed=%u/%u px_first=0x%08X px_cross=0x%08X\n",
+    printf("UX-HOST-SIM %s: %s | exit=%d frames=%u events=%u consumed=%u/%u px_first(ARGB)=0x%08X px_cross(ARGB)=0x%08X\n",
            ok ? "OK" : "FAIL", why, exit_code, frames, ev_seq, c->in_tail, c->in_head, px_first, px_cross);
 
     munmap(base, SHM_SIZE);

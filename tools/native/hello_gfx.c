@@ -11,12 +11,6 @@
 
 #include "../sdk/hepu_ux.h"
 
-#define BG_BLUE   0xFF1A365Du  /* 赫普蓝 */
-#define BG_GREEN  0xFF00C9A7u  /* 进化绿 */
-#define BG_LIGHT  0xFFF5F7FAu  /* 浅灰 */
-#define INK_DARK  0xFF1A1A2Eu  /* 深灰 */
-#define INK_WHITE 0xFFFFFFFFu
-#define CROSS     0xFFFFB300u  /* 琥珀：十字线 */
 
 static double now_sec(void)
 {
@@ -35,6 +29,14 @@ int main(void)
     const uint32_t W = hepu_ux_width(ux), H = hepu_ux_height(ux);
     const int scale = W >= 600 ? 3 : (W >= 320 ? 2 : 1);
     const int line = 8 * scale + 4;
+
+    /* 颜色按画布像素格式生成（真机是 RGBA8888，部分老设备是 BGRA8888） */
+    const uint32_t BG_BLUE  = hepu_ux_color(ux, 0x1A, 0x36, 0x5D);  /* 赫普蓝 */
+    const uint32_t BG_GREEN = hepu_ux_color(ux, 0x00, 0xC9, 0xA7);  /* 进化绿 */
+    const uint32_t BG_LIGHT = hepu_ux_color(ux, 0xF5, 0xF7, 0xFA);  /* 浅灰 */
+    const uint32_t INK_DARK = hepu_ux_color(ux, 0x1A, 0x1A, 0x2E);  /* 深灰 */
+    const uint32_t INK_WHITE = hepu_ux_color(ux, 0xFF, 0xFF, 0xFF);
+    const uint32_t CROSS    = hepu_ux_color(ux, 0xFF, 0xB3, 0x00);  /* 琥珀：十字线 */
 
     double seconds = 30.0;
     const char *sec_env = getenv("HEPU_GFX_SECONDS");
@@ -104,7 +106,7 @@ int main(void)
         nanosleep(&ts, NULL);
     }
 
-    printf("HELLO-GFX-OK frames=%u events=%u size=%ux%u\n", frame, events, W, H);
+    printf("HELLO-GFX-OK frames=%u events=%u size=%ux%u format=%u\n", frame, events, W, H, hepu_ux_format(ux));
     if (has_touch) printf("last-touch=%d,%d\n", tx, ty);
     fflush(stdout);
     hepu_ux_close(ux);

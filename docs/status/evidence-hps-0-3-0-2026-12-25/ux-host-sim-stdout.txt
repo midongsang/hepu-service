@@ -1,3 +1,3 @@
-HELLO-GFX-OK frames=75 events=3 size=360x640
+HELLO-GFX-OK frames=75 events=3 size=360x640 format=1
 last-touch=200,450
-UX-HOST-SIM OK: ok | exit=0 frames=75 events=3 consumed=3/3 px_first=0xFF1A365D px_cross=0xFFFFB300
+UX-HOST-SIM OK: ok | exit=0 frames=75 events=3 consumed=3/3 px_first(ARGB)=0xFF1A365D px_cross(ARGB)=0xFFFFB300

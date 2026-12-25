@@ -71,18 +71,22 @@ class RenderScreenshotTest {
             val b = raf.channel.map(java.nio.channels.FileChannel.MapMode.READ_WRITE, 0, raf.length())
                 .order(java.nio.ByteOrder.LITTLE_ENDIAN)
             val fb = 4096
+            // 画布像素字 0xAABBGGRR（内存 R,G,B,A）
+            fun rgba(r: Int, g: Int, b: Int): Int =
+                if (s.format == UxSession.FORMAT_RGBA8888) (0xFF shl 24) or (b shl 16) or (g shl 8) or r
+                else (0xFF shl 24) or (r shl 16) or (g shl 8) or b
             for (y in 0 until 640) for (x in 0 until 360) {
                 val color = when {
-                    y < 256 -> 0xFF1A365D.toInt()
-                    y < 384 -> 0xFF00C9A7.toInt()
-                    else -> 0xFFF5F7FA.toInt()
+                    y < 256 -> rgba(0x1A, 0x36, 0x5D)
+                    y < 384 -> rgba(0x00, 0xC9, 0xA7)
+                    else -> rgba(0xF5, 0xF7, 0xFA)
                 }
                 b.putInt(fb + (y * 360 + x) * 4, color)
             }
             // 标题色块 + 十字线（模拟文字与触摸点）
-            for (y in 40 until 70) for (x in 20 until 200) b.putInt(fb + (y * 360 + x) * 4, 0xFFFFFFFF.toInt())
-            for (x in 150..210) for (t in 0 until 3) b.putInt(fb + ((450 + t) * 360 + x) * 4, 0xFFFFB300.toInt())
-            for (y in 420..480) for (t in 0 until 3) b.putInt(fb + (y * 360 + 179 + t) * 4, 0xFFFFB300.toInt())
+            for (y in 40 until 70) for (x in 20 until 200) b.putInt(fb + (y * 360 + x) * 4, rgba(0xFF, 0xFF, 0xFF))
+            for (x in 150..210) for (t in 0 until 3) b.putInt(fb + ((450 + t) * 360 + x) * 4, rgba(0xFF, 0xB3, 0x00))
+            for (y in 420..480) for (t in 0 until 3) b.putInt(fb + (y * 360 + 179 + t) * 4, rgba(0xFF, 0xB3, 0x00))
             b.putInt(UxSession.O_FRONT * 4, 0)
             b.putInt(UxSession.O_FRAME_SEQ * 4, 1)
             raf.close()

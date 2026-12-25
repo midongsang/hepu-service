@@ -1,9 +1,9 @@
 ux-host-sim: OK (ok)
-shm: /tmp/hepu-ux-sim-3800.shm size=1847296 (ctrl=4096, fb=921600 x2)
-canvas: 360x640 stride=1440 format=XRGB8888
+shm: /tmp/hepu-ux-sim-4329.shm size=1847296 (ctrl=4096, fb=921600 x2)
+canvas: 360x640 stride=1440 format=RGBA8888
 program exit code: 0
 frames present (frame_seq): 75
 events pushed: 3 (TOUCH_DOWN@120,300 t=150ms; TOUCH_MOVE@200,450 t=300ms; TOUCH_UP t=450ms)
 in_head=3 in_tail=3 (consumed by program: all)
-first-frame pixel(5,5) = 0xFF1A365D (expect 0xFF1A365D Hepu Blue)
-touch-frame pixel(200,450) = 0xFFFFB300 (expect 0xFFFFB300 amber crosshair)
+first-frame pixel(5,5) = 0xFF1A365D (ARGB, expect 0xFF1A365D Hepu Blue; framebuffer word = 0xFF5D361A)
+touch-frame pixel(200,450) = 0xFFFFB300 (ARGB, expect 0xFFFFB300 amber crosshair; framebuffer word = 0xFF00B3FF)

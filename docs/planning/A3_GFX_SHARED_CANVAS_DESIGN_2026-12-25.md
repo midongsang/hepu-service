@@ -48,7 +48,7 @@ related:
 偏移 4096 + stride*height  stride*height    fb[1]
 ```
 
-- 像素格式 `format = 1`（XRGB8888）：32 位字 `0xAARRGGBB`，小端内存序为 B,G,R,A；**A 忽略**（App 端 `Bitmap.setHasAlpha(false)`），建议程序写 `0xFF000000 | rgb`。与安卓 `Bitmap.Config.ARGB_8888` 内存布局一致，`copyPixelsFromBuffer` 直拷。
+- 像素格式 `format = 1`（RGBA8888，**2026-12-25 0.3.2 勘误**：原写 XRGB8888/字 `0xAARRGGBB`，真机 0.3.0 实测 R/B 互换——安卓 `Bitmap(ARGB_8888).copyPixelsFromBuffer` 的 Skia 内存序是 **R,G,B,A**）：内存字节序 R,G,B,A，32 位小端字 = `0xAABBGGRR`，程序用 `HEPU_UX_RGBA(r,g,b)` 生成；**A 忽略**（App 端 `Bitmap.setHasAlpha(false)`）。`copyPixelsFromBuffer` 直拷。
 - `stride = width * 4`（v1 不做行对齐填充）。
 - 默认 `width × height` = 显示 View 的像素尺寸（1:1，不做缩放）；App 端 `drawBitmap` 以 1:1 贴到 View（若 View 尺寸变化则重设画布并重启程序）。
 

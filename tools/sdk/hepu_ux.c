@@ -36,7 +36,8 @@ hepu_ux_t *hepu_ux_open(void)
 
     struct hepu_ux_ctrl *c = (struct hepu_ux_ctrl *)base;
     if (c->magic != HEPU_UX_MAGIC || c->version != HEPU_UX_VERSION ||
-        c->format != HEPU_UX_FORMAT_XRGB8888 || c->width == 0 || c->height == 0 ||
+        (c->format != HEPU_UX_FORMAT_RGBA8888 && c->format != HEPU_UX_FORMAT_BGRA8888) ||
+        c->width == 0 || c->height == 0 ||
         c->stride != c->width * 4u) {
         munmap(base, (size_t)st.st_size);
         close(fd);
@@ -64,6 +65,7 @@ hepu_ux_t *hepu_ux_open(void)
     ux->width = c->width;
     ux->height = c->height;
     ux->stride = c->stride;
+    ux->format = c->format;
     ux->back = 1u - __atomic_load_n(&c->front, __ATOMIC_ACQUIRE);
     return ux;
 }

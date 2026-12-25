@@ -49,6 +49,11 @@ class UxSessionTest {
         return b
     }
 
+    /** 程序侧像素字：按画布 format（1=RGBA8888：字 0xAABBGGRR；2=BGRA8888：字 0xAARRGGBB）生成 */
+    private fun rgba(s: UxSession, r: Int, g: Int, b: Int): Int =
+        if (s.format == UxSession.FORMAT_RGBA8888) (0xFF shl 24) or (b shl 16) or (g shl 8) or r
+        else (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+
     private fun newSession(w: Int = 64, h: Int = 48) = UxSession(dir, "com.hepu.sample.gfx", w, h).also { session = it }
 
     @Test
@@ -61,7 +66,8 @@ class UxSessionTest {
         assertEquals(64, b.getInt(8))
         assertEquals(48, b.getInt(12))
         assertEquals(256, b.getInt(16))
-        assertEquals(UxSession.FORMAT_XRGB8888, b.getInt(20))
+        assertEquals(s.format, b.getInt(20))
+        assertTrue(s.format == UxSession.FORMAT_RGBA8888 || s.format == UxSession.FORMAT_BGRA8888)
         assertEquals(4096, b.getInt(24))
         assertEquals(4096 + 256 * 48, b.getInt(28))
         assertEquals(0, s.frameSeq())
@@ -75,10 +81,12 @@ class UxSessionTest {
     fun programPresentsBackBufferAndAppCopiesFront() {
         val s = newSession(64, 48)
         val b = program()
-        // 程序往 fb[1]（back = 1 - front = 1）画：全部赫普蓝，再在 (10,20) 点一块绿
+        // 程序往 fb[1]（back = 1 - front = 1）画：全部赫普蓝，再在 (10,20) 点一块绿。
+        // 像素字按 ctrl.format 编码——程序侧用 hepu_ux_color(ux,r,g,b) 得到同样的字。
+        // 0.3.0 真机把 0xFFRRGGBB 直接写进去导致 R/B 互换（蓝变棕、琥珀变青），此断言防回归：
         val fb1 = 4096 + 256 * 48
-        for (i in 0 until 64 * 48) b.putInt(fb1 + i * 4, 0xFF1A365D.toInt())
-        b.putInt(fb1 + (20 * 64 + 10) * 4, 0xFF00C9A7.toInt())
+        for (i in 0 until 64 * 48) b.putInt(fb1 + i * 4, rgba(s, 0x1A, 0x36, 0x5D))
+        b.putInt(fb1 + (20 * 64 + 10) * 4, rgba(s, 0x00, 0xC9, 0xA7))
         // 也往 fb[0] 写个干扰色，确认 App 拷的是 front=1 那一块
         b.putInt(4096, 0xFF000000.toInt())
         b.putInt(UxSession.O_FRONT * 4, 1)
@@ -86,6 +94,7 @@ class UxSessionTest {
         assertEquals(1, s.frameSeq())
         assertEquals(1, s.front())
         assertTrue(s.copyFrontToBitmap())
+        // Bitmap.getPixel 返回 0xAARRGGBB：蓝 = 0xFF1A365D，绿 = 0xFF00C9A7（若 R/B 互换这里会读到 0xFF5D361A）
         assertEquals(0xFF1A365D.toInt(), s.bitmap.getPixel(0, 0))
         assertEquals(0xFF00C9A7.toInt(), s.bitmap.getPixel(10, 20))
     }

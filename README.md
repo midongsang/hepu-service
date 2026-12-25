@@ -14,14 +14,15 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.3.1.apk`（0.3.1，修复 0.3.0 共享画布 ENOENT，**待真机复测**）；`dist/hepu-service-0.3.0.apk`（0.3.0，已弃用）；上一版 `dist/hepu-service-0.2.2.apk`（**已在真机（华为 EMUI，内核 5.10.43 aarch64）验证：arm64 示例 HUG 可运行、输出 HELLO-NATIVE-OK、退出码 0**）
+- 交付物：`dist/hepu-service-0.3.2.apk`（0.3.2，修复共享画布 R/B 互换：像素格式按本机 Bitmap 内存序自动 RGBA8888/BGRA8888，**待真机复测**）；`dist/hepu-service-0.3.1.apk`（0.3.1，上屏/输入已真机跑通但颜色 R/B 互换）；`0.3.0`（ENOENT，已弃用）；上一版 `dist/hepu-service-0.2.2.apk`（**已在真机（华为 EMUI，内核 5.10.43 aarch64）验证：arm64 示例 HUG 可运行、输出 HELLO-NATIVE-OK、退出码 0**）
+- 0.3.2 状态与证据：`docs/status/HPS_0_3_2_COLOR_ORDER_2026-12-25.md`、`docs/status/evidence-hps-0-3-2-2026-12-25/`
 - 0.3.1 状态与证据：`docs/status/HPS_0_3_1_UX_ENOENT_2026-12-25.md`、`docs/status/evidence-hps-0-3-1-2026-12-25/`
 - 0.3.0 状态与证据：`docs/status/HPS_0_3_0_M3_A3_SHARED_CANVAS_2026-12-25.md`、`docs/status/evidence-hps-0-3-0-2026-12-25/`；设计：`docs/planning/A3_GFX_SHARED_CANVAS_DESIGN_2026-12-25.md`
 - 0.2.2 状态与证据：`docs/status/HPS_0_2_2_INPROC_BASE_CONFLICT_2026-12-25.md`、`docs/status/evidence-hps-0-2-2-2026-12-25/`
 - 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`
 - 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）
 - 0.1.0 已知问题：启动即崩（attr id 当 drawable 用），见 `docs/status/HPS_0_1_1_FIX_CRASH_2026-12-25.md`
-- 示例安装包：`samples/sample-hello.hug`（x86_64，HUG2，`com.hepu.sample` 1.0.0，手机上只能装不能跑）；`samples/sample-hello-arm64.hug`（arm64，`com.hepu.sample.arm64` 1.0.0，**0.2.0 起可在 arm64 手机上「运行」**）；`samples/sample-gfx-arm64.hug`（arm64，`com.hepu.sample.gfx` 1.0.0，`session=display`，**0.3.0 起在共享画布上全屏显示、响应触摸**，待真机验证）
+- 示例安装包：`samples/sample-hello.hug`（x86_64，HUG2，`com.hepu.sample` 1.0.0，手机上只能装不能跑）；`samples/sample-hello-arm64.hug`（arm64，`com.hepu.sample.arm64` 1.0.0，**0.2.0 起可在 arm64 手机上「运行」**）；`samples/sample-gfx-arm64.hug`（arm64，`com.hepu.sample.gfx` 1.0.0，`session=display`，**0.3.2 起共享画布全屏显示 + 触摸已真机跑通（颜色序修复后待复测）**；须与 0.3.2 APK 配套）
 
 ## 目录
 
@@ -60,4 +61,4 @@ ANDROID_HOME=<sdk> gradle --no-daemon :app:testReleaseUnitTest :app:assembleRele
 
 ## 当前不做（见状态文档 §3）
 
-运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 启动并在运行页回显输出，真机已验证）；M3-A3 共享画布/输入已做 0.3.0（宿主模拟与 29 项单测通过，**待真机验证**）；hbuild `--target android-arm64`（A2）、音频、在线应用源、验签、开发者/第三方接入/社区未做。
+运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 启动并在运行页回显输出，真机已验证）；M3-A3 共享画布/输入：0.3.1 真机上屏+触摸跑通（颜色 R/B 互换），0.3.2 修复像素序（宿主模拟 + 30 项单测通过，**待真机复测**）；hbuild `--target android-arm64`（A2）、音频、在线应用源、验签、开发者/第三方接入/社区未做。
