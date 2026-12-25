@@ -14,7 +14,7 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.2.2.apk`（0.2.2，v2 签名；修掉进程内装载的基址重叠——加载器改链 0x60000000、加冲突检查与崩溃诊断，**请装 0.2.2**）
+- 交付物：`dist/hepu-service-0.2.2.apk`（0.2.2，v2 签名；**已在真机（华为 EMUI，内核 5.10.43 aarch64）验证：arm64 示例 HUG 可运行、输出 HELLO-NATIVE-OK、退出码 0**）
 - 0.2.2 状态与证据：`docs/status/HPS_0_2_2_INPROC_BASE_CONFLICT_2026-12-25.md`、`docs/status/evidence-hps-0-2-2-2026-12-25/`
 - 0.2.0 状态与证据：`docs/status/HPS_0_2_0_M3_A1_ARM64_RUNNER_2026-12-25.md`、`docs/status/evidence-hps-0-2-0-2026-12-25/`
 - 外观设计：`docs/DESIGN.md`（依据 hepu-os `BRAND_GUIDE.md` + `VISUAL_SPEC.md` 量阶）

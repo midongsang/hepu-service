@@ -50,11 +50,22 @@ libhpe_runner.so:   LOAD 0x000000 vaddr 0x1000000 …（入口 0x1011640）
 | APK | `org.hepu.service` 0.2.2（versionCode 8）；含 `lib/arm64-v8a/libhpe_runner.so`；v2 签名通过 | `aapt2-badging.txt`、`apksigner-verify.txt` |
 | 指纹 | `sha256 = 8f46b138ff4fd6c0de655cdd735cc80ada5daf48f067aad30dc09119ef8235c2` | `apk-sha256.txt` |
 
-## 5. 真机待验（0.2.2）
+## 5. 真机结果（0.2.2，用户华为 EMUI 手机，截图 `real-device-0.2.2-run-success.png`）—— **成功**
 
-- 预期：执行 `sample-hello-arm64.hug` 后状态「运行成功 · 退出码 0」，输出含 `HELLO-NATIVE-OK`、`kernel: Linux … aarch64`、`pid=…`。
-- 若再失败：这次会给出 `hepu-runner[inproc]: signal N addr=… pc=… sp=… pc_in_image=+0x…`（或冲突/execmem 的具体诊断行），据此再定位（如 aarch64 指令缓存、TLS、栈布局等）。
-- 仍未真机复测：0.1.3 外观、0.1.4 快捷开关与「系统里的位置」。
+```
+运行成功 · 退出码 0 · 耗时 108 ms
+hepu-runner: exec strategies failed …（memfd+execveat / /proc/self/fd / direct execve 均 errno=13）
+hepu-runner: falling back to in-process ELF loader
+HELLO-NATIVE-OK
+赫普原生程序（arm64 静态 ELF）正在安卓手机上运行
+kernel: Linux 5.10.43 (aarch64)
+pid=18094 argc=1 argv[0]=/data/user/0/org.hepu.service/files/apps/com.hepu.sample.arm64/bin/hello
+```
+
+结论：**不 root 的普通安卓手机上，赫普工具链产物（aarch64 静态 musl ELF，HUG2 包）已被原生执行并回显输出**。执行路径最终定为：`libhpe_runner.so`（native 库目录、系统允许 exec）→ exec 三路被 SELinux 拒 → 进程内 ELF 装载（execmem 被放行）→ 跳 `e_entry` 原生执行；设备内核 Linux 5.10.43 aarch64（对应 Android 12/EMUI 12 一档）。
+
+- 仍未真机复测：0.1.3 外观（官方 HEPU 图标/赫普蓝）、0.1.4 快捷开关与「系统里的位置」、0.1.1 的启动闪退修复（0.2.2 能启动运行页已间接说明 0.1.1 修复有效）。
+- 下一步：A2（hbuild/hepu-cc `--target android-arm64` 或把 tools/native 的构建脚本固化进工具链）、A3（图形上屏与输入：Surface/Framebuffer 通过 JNI 桥接）；更多系统调用/线程/dlopen 的程序在进程内装载下的行为待测。
 
 ## 6. 交付物
 
