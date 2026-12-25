@@ -149,3 +149,5 @@ APK 模块（v0 可先单 module，后续拆）：
 A3 设计（2026-12-25 提出，待评审）：[A3 共享画布 + 输入环设计](A3_GFX_SHARED_CANVAS_DESIGN_2026-12-25.md) —— 共享文件（控制页 + 双缓冲帧存 + 64 条事件环）经 `HEPU_UX_SHM` 路径传给程序，程序侧 `hepu_ux.h` 纯 `mmap` 写像素，App 侧 `DisplayActivity` 轮询 `frame_seq` 贴图并写触摸/按键事件；里程碑 A3-1（SDK+示例+宿主模拟）→ A3-2（DisplayActivity+单测）→ A3-3（真机）。
 
 A3 进度（2026-12-25）：A3-1 + A3-2 已做进 0.3.0（`hepu_ux.h/.c`、`hello_gfx`、`ux_host_sim` 宿主模拟通过、`UxSession`/`DisplayActivity` 接入、29 项单测通过），见 [HPS 0.3.0 状态](../status/HPS_0_3_0_M3_A3_SHARED_CANVAS_2026-12-25.md)；0.3.1 真机上屏+触摸跑通但 R/B 互换 → 0.3.2 像素格式改为按本机 Bitmap 内存序自动 RGBA8888/BGRA8888，**真机复测成功（赫普蓝/进化绿/浅灰/琥珀十字线正确，FRAME 335、EVENTS 110、TOUCH 521 1018）—— M3-A3 完成**，见 [HPS 0.3.2 状态](../status/HPS_0_3_2_COLOR_ORDER_2026-12-25.md)。
+
+A2 进度（2026-12-25）：hepu-os 提交 `f14df23` 给 `hbuild` 加了 `--target android-arm64`（外部 zig 交叉编译 + `pack` 写 arm64 manifest/session），`hug` ELF 检查接受 aarch64；hepu-service 已用 `HugParser` 验证其产物 `samples/sample-hbuild-android.hug`，见 [HPS A2 状态](../status/HPS_A2_HBUILD_ANDROID_TARGET_2026-12-25.md)。真机运行待用户确认。

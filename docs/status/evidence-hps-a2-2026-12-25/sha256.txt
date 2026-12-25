@@ -1,0 +1,1 @@
+48b367270c215172127f077d62bddd300fdca0478ff71e9ffdc7f09c1371063a  samples/sample-hbuild-android.hug

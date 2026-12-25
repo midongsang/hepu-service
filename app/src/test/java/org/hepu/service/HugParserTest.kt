@@ -154,4 +154,18 @@ class HugParserTest {
         assertEquals("display", p.session)
         assertTrue("ELF 应 > 10KB", p.elfBytes.size > 10_000)
     }
+
+    // M3-A2：hepu-os `hbuild pack --target android-arm64` 交叉构建出的包（tools/hbuild/tests/android-hello）
+    @Test
+    fun parsesHbuildAndroidTargetSample() {
+        val url = javaClass.classLoader!!.getResource("sample-hbuild-android.hug") ?: error("sample-hbuild-android.hug missing")
+        val p = HugParser.parsePackage(File(url.toURI()))
+        assertEquals("com.hepu.helloandroid", p.appId)
+        assertEquals("0.1.0", p.version)
+        assertEquals("bin/helloandroid", p.entry)
+        assertEquals("arm64", p.arch)
+        assertEquals("native64", p.runtime)
+        assertEquals("none", p.session)
+        assertTrue(p.elfBytes.size > 10_000)
+    }
 }

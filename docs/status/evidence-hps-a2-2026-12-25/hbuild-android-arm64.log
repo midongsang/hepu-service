@@ -1,0 +1,13 @@
+[hbuild] helloandroid 0.1.0 (executable), 1 source(s)
+[hbuild] cc -o build/helloandroid (1 source(s), target=android-arm64)
+[hbuild] built build/helloandroid size=22872 fnv1a64=8d1452f59da936b5 target=android-arm64
+[hbuild] hug pack .hbuild_pack -> build/helloandroid.hug
+HUG2 PACK OK file=build/helloandroid.hug total=23200 manifest=263 elf=22872 resources=0 count=0 crc32=e9e9c1b7
+[hbuild] packed build/helloandroid.hug
+tools/hbuild/tests/android-hello/build/helloandroid: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+  Class:                             ELF64
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+  Entry point address:               0x1011140
+HUG2 VERIFY OK (manifest_crc32=e9e9c1b7, elf=22872, resources=0, signature=unsigned)
+manifest: {"app_id": "com.hepu.helloandroid", "name_zh": "helloandroid", "version": "0.1.0", "abi": "hepu-elf64", "entry": "bin/helloandroid", "category": "app", "runtime": "native64", "session": "none", "min_memory_mb": 64, "target_arch": ["arm64"]}
