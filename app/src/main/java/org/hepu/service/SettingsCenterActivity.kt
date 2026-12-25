@@ -1,0 +1,316 @@
+package org.hepu.service
+
+import android.accounts.AccountManager
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Typeface
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import java.io.File
+import java.util.concurrent.Executors
+
+/** 赫普设置中心（仿系统设置的卡片列表：账号 / 已安装应用 / 安装本地包 / 开发者 / 第三方接入 / 社区 / 关于）。 */
+class SettingsCenterActivity : Activity() {
+
+    private lateinit var accountSummary: TextView
+    private lateinit var accountAction: Button
+    private lateinit var appsSummary: TextView
+    private val installer by lazy { HugInstaller(this) }
+    private val io = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var busyDialog: AlertDialog? = null
+
+    private val density by lazy { resources.displayMetrics.density }
+    private fun dp(v: Int) = (v * density + 0.5f).toInt()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(buildUi())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        io.shutdownNow()
+        busyDialog?.dismiss()
+    }
+
+    // ---------------- UI ----------------
+    private fun buildUi(): View {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFFF2F4F7.toInt())
+            setPadding(dp(16), dp(24), dp(16), dp(24))
+        }
+        root.addView(TextView(this).apply {
+            text = "赫普服务"
+            textSize = 28f
+            setTextColor(0xFF1A1C1E.toInt())
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        root.addView(TextView(this).apply {
+            text = "为赫普原生软件与游戏提供安装、账号与生态服务"
+            textSize = 13f
+            setTextColor(0xFF5A6068.toInt())
+            setPadding(0, dp(4), 0, dp(16))
+        })
+
+        // 账号
+        val accountCard = card()
+        accountCard.addView(sectionLabel("账号"))
+        accountSummary = TextView(this).apply {
+            textSize = 15f
+            setTextColor(0xFF1A1C1E.toInt())
+        }
+        accountCard.addView(accountSummary)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(10), 0, 0)
+        }
+        accountAction = Button(this).apply {
+            text = "添加赫普账号"
+            setOnClickListener { startActivity(Intent(this@SettingsCenterActivity, LoginActivity::class.java)) }
+        }
+        row.addView(accountAction)
+        val sysBtn = Button(this).apply {
+            text = "系统账号设置"
+            setOnClickListener { openSystemAccounts() }
+        }
+        row.addView(sysBtn)
+        accountCard.addView(row)
+        root.addView(accountCard)
+
+        // 服务
+        val serviceCard = card()
+        serviceCard.addView(sectionLabel("服务"))
+        appsSummary = addRow(serviceCard, "已安装应用", "查看、打开或卸载已安装的软件与游戏") {
+            startActivity(Intent(this@SettingsCenterActivity, AppListActivity::class.java))
+        }
+        addRow(serviceCard, "安装本地 HUG 包", "离线安装 .hug 安装包（HUG2）") { pickHug() }
+        addRow(serviceCard, "开发者", "申请入驻、上传与上架 · 规划中") { comingSoon("开发者服务") }
+        addRow(serviceCard, "第三方接入", "SDK 与接口 · 规划中") { comingSoon("第三方接入") }
+        addRow(serviceCard, "社区", "用户与开发者社区 · 规划中") { comingSoon("社区") }
+        root.addView(serviceCard)
+
+        // 关于
+        val aboutCard = card()
+        aboutCard.addView(sectionLabel("关于"))
+        val aboutBody = TextView(this).apply {
+            text = "赫普服务 0.1.0 · 本地离线版\n" +
+                "系统：Android API ${Build.VERSION.SDK_INT}（Android 8.0 及以上均可安装）\n" +
+                "当前版本提供：设置入口、本地账号、HUG2 安装/卸载。\n" +
+                "原生运行层（arm64）、在线应用源、开发者与社区将在后续版本开放。"
+            textSize = 13f
+            setTextColor(0xFF44474E.toInt())
+            setLineSpacing(0f, 1.25f)
+        }
+        aboutCard.addView(aboutBody)
+        root.addView(aboutCard)
+
+        return ScrollView(this).apply { addView(root) }
+    }
+
+    private fun card() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundResource(R.drawable.card_bg)
+        setPadding(dp(18), dp(14), dp(18), dp(14))
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(14)
+        }
+    }
+
+    private fun sectionLabel(t: String) = TextView(this).apply {
+        text = t
+        textSize = 13f
+        setTextColor(0xFF1FA8A0.toInt())
+        setTypeface(typeface, Typeface.BOLD)
+        setPadding(0, 0, 0, dp(6))
+    }
+
+    private fun addRow(parent: LinearLayout, title: String, sub: String, onClick: () -> Unit): TextView {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(12), dp(4), dp(12))
+            isClickable = true
+            setBackgroundResource(android.R.attr.selectableItemBackground)
+            setOnClickListener { onClick() }
+        }
+        val t = TextView(this).apply {
+            text = title
+            textSize = 17f
+            setTextColor(0xFF1A1C1E.toInt())
+        }
+        box.addView(t)
+        val s = TextView(this).apply {
+            text = sub
+            textSize = 13f
+            setTextColor(0xFF6B7078.toInt())
+            setPadding(0, dp(2), 0, 0)
+        }
+        box.addView(s)
+        parent.addView(box)
+        val divider = View(this).apply {
+            setBackgroundColor(0xFFEAECEF.toInt())
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
+        }
+        parent.addView(divider)
+        return s
+    }
+
+    // ---------------- 状态刷新 ----------------
+    private fun refresh() {
+        val am = AccountManager.get(this)
+        val accounts = am.getAccountsByType(getString(R.string.account_type))
+        if (accounts.isEmpty()) {
+            accountSummary.text = "未添加账号。添加后，可在 系统设置 → 账号 里看到「赫普」。"
+            accountAction.text = "添加赫普账号"
+        } else {
+            accountSummary.text = "当前账号：" + accounts.joinToString("、") { it.name } + "\n系统设置 → 账号 里可见「赫普」"
+            accountAction.text = "添加另一个账号"
+        }
+        Thread {
+            val n = try { installer.listInstalled().size } catch (e: Exception) { 0 }
+            main.post { if (!isFinishing) appsSummary.text = if (n == 0) "还没有安装应用 · 点此查看" else "已安装 $n 个应用" }
+        }.start()
+    }
+
+    private fun openSystemAccounts() {
+        try {
+            val i = Intent(Settings.ACTION_ADD_ACCOUNT)
+            i.putExtra(Settings.EXTRA_ACCOUNT_TYPES, arrayOf(getString(R.string.account_type)))
+            startActivity(i)
+            return
+        } catch (_: Exception) {
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_SYNC_SETTINGS))
+        } catch (e: Exception) {
+            toast("无法打开系统账号设置，请手动进入：设置 → 账号")
+        }
+    }
+
+    // ---------------- 安装流程 ----------------
+    private fun pickHug() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+        try {
+            startActivityForResult(i, REQ_PICK)
+        } catch (e: Exception) {
+            toast("没有可用的文件选择器")
+        }
+    }
+
+    @Deprecated("Activity#onActivityResult 用于兼容 Android 8.0+ 且不引入 AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PICK || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        showBusy("正在读取安装包…")
+        io.execute {
+            try {
+                val tmp = File(cacheDir, "import.hug")
+                contentResolver.openInputStream(uri)?.use { ins ->
+                    tmp.outputStream().use { out -> ins.copyTo(out) }
+                } ?: throw HugException("无法读取所选文件")
+                val pkg = HugParser.parsePackage(tmp)
+                main.post {
+                    hideBusy()
+                    confirmInstall(tmp, pkg)
+                }
+            } catch (e: Exception) {
+                main.post {
+                    hideBusy()
+                    toast("读取失败：${e.message ?: e.javaClass.simpleName}")
+                }
+            }
+        }
+    }
+
+    private fun confirmInstall(tmp: File, pkg: HugPackage) {
+        val msg = buildString {
+            appendLine("名称：${pkg.name}")
+            appendLine("标识：${pkg.appId}")
+            appendLine("版本：${pkg.version}")
+            appendLine("架构：${pkg.arch} · 运行时：${pkg.runtime}")
+            appendLine("大小：${String.format("%.1f", pkg.packageSize / 1024.0 / 1024.0)} MB · 资源 ${pkg.resourceCount} 个")
+            if (pkg.minMemoryMb > 0) appendLine("需要内存：≥ ${pkg.minMemoryMb} MB")
+            appendLine("签名：${if (pkg.hasSignature) "带签名字段（v0.1 尚未验签）" else "未签名（本地信任）"}")
+            append("注意：v0.1 只完成安装与卸载；原生运行层（arm64）将在 v0.2 接入。")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("安装「${pkg.name}」")
+            .setMessage(msg)
+            .setNegativeButton("取消", null)
+            .setPositiveButton("安装") { _, _ -> doInstall(tmp) }
+            .show()
+    }
+
+    private fun doInstall(tmp: File) {
+        showBusy("正在安装…")
+        io.execute {
+            try {
+                val pkg = installer.install(tmp)
+                tmp.delete()
+                main.post {
+                    hideBusy()
+                    toast("安装成功：${pkg.name} ${pkg.version}")
+                    refresh()
+                }
+            } catch (e: Exception) {
+                main.post {
+                    hideBusy()
+                    toast("安装失败：${e.message ?: e.javaClass.simpleName}")
+                }
+            }
+        }
+    }
+
+    private fun showBusy(text: String) {
+        hideBusy()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(24), dp(20), dp(24), dp(20))
+        }
+        box.addView(ProgressBar(this))
+        box.addView(TextView(this).apply {
+            this.text = text
+            textSize = 15f
+            setPadding(dp(16), 0, 0, 0)
+        })
+        busyDialog = AlertDialog.Builder(this).setView(box).setCancelable(false).show()
+    }
+
+    private fun hideBusy() {
+        busyDialog?.dismiss()
+        busyDialog = null
+    }
+
+    private fun comingSoon(name: String) {
+        toast("「$name」已在规划中，后续版本开放")
+    }
+
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+
+    companion object {
+        private const val REQ_PICK = 1001
+    }
+}
