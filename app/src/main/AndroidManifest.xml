@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- M4-lite 应用源：HTTPS 静态 repo.json 与包下载（不用自建服务器） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".HepuApp"
         android:allowBackup="true"
@@ -46,6 +49,11 @@
             android:label="@string/title_display"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".StoreActivity"
+            android:exported="false"
+            android:label="@string/title_store" />
 
         <activity
             android:name=".CrashActivity"

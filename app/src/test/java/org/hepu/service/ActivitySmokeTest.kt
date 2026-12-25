@@ -28,6 +28,17 @@ class ActivitySmokeTest {
     }
 
     @Test
+    fun storeLaunchesWithEmptySource() {
+        SourceStore.clear(org.robolectric.RuntimeEnvironment.getApplication())
+        val c = Robolectric.buildActivity(StoreActivity::class.java).setup()
+        val root = c.get().findViewById<ViewGroup>(android.R.id.content)
+        assertNotNull(root)
+        val label = findTextByPrefix(root, "应用源")!!
+        assertEquals(View.VISIBLE, label.visibility)
+        c.pause().stop().destroy()
+    }
+
+    @Test
     fun appListLaunches() {
         val c = Robolectric.buildActivity(AppListActivity::class.java).setup()
         assertNotNull(c.get().findViewById<View>(android.R.id.content))

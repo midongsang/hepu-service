@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.UxSessionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:36:49" hostname="vefaas-5b13u5dm-qvfoqvcux9-dcn6vo0495tc3g4so8qg-sandbox" time="0.162">
+  <properties/>
+  <testcase name="programPresentsBackBufferAndAppCopiesFront" classname="org.hepu.service.UxSessionTest" time="0.034"/>
+  <testcase name="appPushesEventsProgramReadsThem" classname="org.hepu.service.UxSessionTest" time="0.029"/>
+  <testcase name="headerAndFileLayout" classname="org.hepu.service.UxSessionTest" time="0.023"/>
+  <testcase name="quitFlagAndCanvasSize" classname="org.hepu.service.UxSessionTest" time="0.021"/>
+  <testcase name="createsMissingParentDirectory" classname="org.hepu.service.UxSessionTest" time="0.022"/>
+  <testcase name="ringOverflowIsDroppedNotOverwritten" classname="org.hepu.service.UxSessionTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

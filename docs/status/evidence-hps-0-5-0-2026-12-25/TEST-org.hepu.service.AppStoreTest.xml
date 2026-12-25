@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.AppStoreTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:36:41" hostname="vefaas-5b13u5dm-qvfoqvcux9-dcn6vo0495tc3g4so8qg-sandbox" time="0.691">
+  <properties/>
+  <testcase name="resolveUrlHandlesQueryAndNesting" classname="org.hepu.service.AppStoreTest" time="0.115"/>
+  <testcase name="httpsEnforcedForRemoteSources" classname="org.hepu.service.AppStoreTest" time="0.046"/>
+  <testcase name="localMissingPackageFileIsClear" classname="org.hepu.service.AppStoreTest" time="0.074"/>
+  <testcase name="formatSizeIsHumanReadable" classname="org.hepu.service.AppStoreTest" time="0.043"/>
+  <testcase name="localImportWithoutRepoJsonIsRejected" classname="org.hepu.service.AppStoreTest" time="0.05"/>
+  <testcase name="connectionRefusedGivesChineseError" classname="org.hepu.service.AppStoreTest" time="0.044"/>
+  <testcase name="httpsSourceFlowWorksAndCaches" classname="org.hepu.service.AppStoreTest" time="0.066"/>
+  <testcase name="localRepoImportVerifyAndInstall" classname="org.hepu.service.AppStoreTest" time="0.124"/>
+  <testcase name="httpCorruptedPackageIsRejected" classname="org.hepu.service.AppStoreTest" time="0.048"/>
+  <testcase name="http404GivesChineseError" classname="org.hepu.service.AppStoreTest" time="0.038"/>
+  <testcase name="localPackageShaMismatchIsRejected" classname="org.hepu.service.AppStoreTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

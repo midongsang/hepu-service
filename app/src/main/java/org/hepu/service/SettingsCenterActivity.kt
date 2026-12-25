@@ -152,6 +152,9 @@ class SettingsCenterActivity : Activity() {
             startActivity(Intent(this@SettingsCenterActivity, AppListActivity::class.java))
         }
         addRow(serviceCard, "安装本地 HUG 包", "离线安装 .hug 安装包（HUG2）") { pickHug() }
+        addRow(serviceCard, "应用源（商店）", "本地仓库或 HTTPS 静态 repo.json，不需要自建服务器") {
+            startActivity(Intent(this@SettingsCenterActivity, StoreActivity::class.java))
+        }
         addRow(serviceCard, "开发者", "申请入驻、上传与上架 · 规划中") { comingSoon("开发者服务") }
         addRow(serviceCard, "第三方接入", "SDK 与接口 · 规划中") { comingSoon("第三方接入") }
         addRow(serviceCard, "社区", "用户与开发者社区 · 规划中") { comingSoon("社区") }
@@ -186,8 +189,8 @@ class SettingsCenterActivity : Activity() {
         val aboutBody = TextView(this).apply {
             text = "赫普服务 $versionName · 本地离线版\n" +
                 "系统：Android API ${Build.VERSION.SDK_INT}（Android 8.0 及以上均可安装）\n" +
-                "当前版本提供：设置入口、本地账号、HUG2 安装/卸载。\n" +
-                "原生运行层（arm64）、在线应用源、开发者与社区将在后续版本开放。"
+                "当前版本提供：设置入口、本地账号、HUG2 安装/卸载、arm64 原生运行层（CLI / 共享画布 / 崩溃日志）、应用源（本地仓库或 HTTPS 静态 repo.json，无需服务器）。\n" +
+                "开发者服务、第三方接入与社区将在后续版本开放。"
             textSize = 13f
             setTextColor(COL_TEXT)
             setLineSpacing(0f, 1.6f)

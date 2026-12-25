@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.HugParserTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:36:41" hostname="vefaas-5b13u5dm-qvfoqvcux9-dcn6vo0495tc3g4so8qg-sandbox" time="0.062">
+  <properties/>
+  <testcase name="rejectsTruncatedPackage" classname="org.hepu.service.HugParserTest" time="0.011"/>
+  <testcase name="rejectsArchMismatchBetweenManifestAndElf" classname="org.hepu.service.HugParserTest" time="0.019"/>
+  <testcase name="parsesArm64Sample" classname="org.hepu.service.HugParserTest" time="0.004"/>
+  <testcase name="rejectsUnknownElfMachine" classname="org.hepu.service.HugParserTest" time="0.003"/>
+  <testcase name="parsesGfxDisplaySample" classname="org.hepu.service.HugParserTest" time="0.002"/>
+  <testcase name="pathSafety" classname="org.hepu.service.HugParserTest" time="0.0"/>
+  <testcase name="parsesValidHug2Sample" classname="org.hepu.service.HugParserTest" time="0.011"/>
+  <testcase name="rejectsCorruptedManifestCrc" classname="org.hepu.service.HugParserTest" time="0.003"/>
+  <testcase name="parsesHbuildAndroidTargetSample" classname="org.hepu.service.HugParserTest" time="0.003"/>
+  <testcase name="rejectsNonHug2Bytes" classname="org.hepu.service.HugParserTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

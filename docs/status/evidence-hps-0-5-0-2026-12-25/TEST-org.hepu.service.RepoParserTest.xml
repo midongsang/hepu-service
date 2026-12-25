@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.hepu.service.RepoParserTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:36:49" hostname="vefaas-5b13u5dm-qvfoqvcux9-dcn6vo0495tc3g4so8qg-sandbox" time="0.026">
+  <properties/>
+  <testcase name="sha256MatchesKnownVector" classname="org.hepu.service.RepoParserTest" time="0.009"/>
+  <testcase name="defaultsOptionalFields" classname="org.hepu.service.RepoParserTest" time="0.005"/>
+  <testcase name="parsesValidRepo" classname="org.hepu.service.RepoParserTest" time="0.001"/>
+  <testcase name="rejectsBadAppFields" classname="org.hepu.service.RepoParserTest" time="0.009"/>
+  <testcase name="rejectsBadJsonAndSchema" classname="org.hepu.service.RepoParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
