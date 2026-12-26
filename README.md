@@ -14,7 +14,7 @@
 
 - 规划：`docs/planning/ANDROID_HEPU_SERVICE_PLAN_2026-12-25.md`
 - 当前状态与证据：`docs/status/HPS_0_1_ANDROID_SERVICE_2026-12-25.md`、`docs/status/evidence-hps-0-1-2026-12-25/`
-- 交付物：`dist/hepu-service-0.6.0.apk`（0.6.0：应用源改为**国内镜像优先自动回退**——gh-proxy.com → ghproxy.net → github.com，包/更新清单跟随同一镜像，失败逐条提示并自动换下一个；设置中心「关于」新增**检查更新**，经 `update.json` 下载新版 APK 并 SHA-256 校验后交给系统安装器；示例源随 GitHub Release `v0.6.0` 发布；**本机单测 59 项通过 + 三条镜像路径免登录校验通过，真机待验证**）；上一版 `dist/hepu-service-0.5.1.apk`（0.5.1：仅 HTTPS 静态源 + GitHub Release 示例源，被 0.6.0 取代）；`dist/hepu-service-0.5.0.apk`（含本地仓库，已弃用）
+- 交付物：`dist/hepu-service-0.6.0.apk`（0.6.0：应用源改为**国内镜像优先自动回退**——gh-proxy.com → ghproxy.net → github.com，包/更新清单跟随同一镜像，失败逐条提示并自动换下一个；设置中心「关于」新增**检查更新**，经 `update.json` 下载新版 APK 并 SHA-256 校验后交给系统安装器；示例源随 GitHub Release `v0.6.0` 发布；**本机单测 59 项通过 + 三条镜像路径免登录校验通过；真机已验证：设置中心「检查更新」显示「已是最新版本（0.6.0）」、共享画布运行正常（FRAME 975 / TOUCH 558 26）；商店列表与自更新安装流程待补验**）；上一版 `dist/hepu-service-0.5.1.apk`（0.5.1：仅 HTTPS 静态源 + GitHub Release 示例源，被 0.6.0 取代）；`dist/hepu-service-0.5.0.apk`（含本地仓库，已弃用）
 - 0.6.0 状态与证据：`docs/status/HPS_0_6_0_MIRROR_AND_SELF_UPDATE_2026-12-25.md`、`docs/status/evidence-hps-0-6-0-2026-12-25/`
 - 0.5.1 状态与证据：`docs/status/HPS_0_5_1_M4_HTTPS_ONLY_2026-12-25.md`、`docs/status/evidence-hps-0-5-1-2026-12-25/`；0.5.0（历史）：`HPS_0_5_0_M4_APP_SOURCE_2026-12-25.md`；设计 `docs/planning/M4_APP_SOURCE_DESIGN_2026-12-25.md`
 - 0.4.0 状态与证据：`docs/status/HPS_0_4_0_M3_A4_RUNNER_API_2026-12-25.md`、`docs/status/evidence-hps-0-4-0-2026-12-25/`
@@ -65,4 +65,4 @@ ANDROID_HOME=<sdk> gradle --no-daemon :app:testReleaseUnitTest :app:assembleRele
 
 ## 当前不做（见状态文档 §3）
 
-运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 进程内装载运行并回显输出，真机验证）；M3-A2 完成（hepu-os `hbuild --target android-arm64` 交叉构建 → HUG → 真机运行，`HELLO-ANDROID-OK Linux aarch64`）；M3-A3 完成（共享画布/输入：0.3.2 真机验证成功——色条/点阵文字/琥珀十字线正确、FRAME/EVENTS/TOUCH 持续更新）；M3 验收（含崩溃日志、后台/关屏生命周期）真机闭环；M4-lite 静态应用源已实现（0.6.0：仅 HTTPS 静态源，预置源国内镜像自动回退，设置中心可检查并安装自身更新，无服务器；本机验证完成，真机待验证）；未做：音频、包内 Ed25519 验签、自动更新检查、开发者/第三方接入/社区（需要服务端的部分继续搁置）。
+运行层：M3-A1 完成（arm64 CLI 程序经 `libhpe_runner.so` 进程内装载运行并回显输出，真机验证）；M3-A2 完成（hepu-os `hbuild --target android-arm64` 交叉构建 → HUG → 真机运行，`HELLO-ANDROID-OK Linux aarch64`）；M3-A3 完成（共享画布/输入：0.3.2 真机验证成功——色条/点阵文字/琥珀十字线正确、FRAME/EVENTS/TOUCH 持续更新）；M3 验收（含崩溃日志、后台/关屏生命周期）真机闭环；M4-lite 静态应用源已实现（0.6.0：仅 HTTPS 静态源，预置源国内镜像自动回退，设置中心可检查并安装自身更新，无服务器；真机已验证检查更新提示与共享画布运行，商店列表截图与「发现新版本→下载安装」待补验）；未做：音频、包内 Ed25519 验签、自动更新检查、开发者/第三方接入/社区（需要服务端的部分继续搁置）。
